@@ -134,25 +134,33 @@ enum ContradictionSeverity {
   INVALIDATING
 }
 
+enum DateFormat {
+  DD_MM_YYYY
+  MM_DD_YYYY
+  YYYY_MM_DD
+}
+
 model User {
-  id                        String                 @id @default(uuid())
+  id                        String                   @id @default(uuid())
   fullName                  String
-  email                     String                 @unique
+  email                     String                   @unique
   passwordHash              String?
   authProvider              AuthProvider
-  emailVerified             Boolean                @default(false)
+  emailVerified             Boolean                  @default(false)
   jobRole                   JobRole?
   onboardingCompletedAt     DateTime?
   verificationCode          String?
-  verificationAttempts      Int                    @default(0)
+  verificationAttempts      Int                      @default(0)
   verificationCodeExpires   DateTime?
-  passwordResetTokenHash    String?                @unique
+  passwordResetTokenHash    String?                  @unique
   passwordResetTokenExpires DateTime?
-  createdAt                 DateTime               @default(now())
-  updatedAt                 DateTime               @updatedAt
+  createdAt                 DateTime                 @default(now())
+  updatedAt                 DateTime                 @updatedAt
   memberships               Membership[]
   sentInvitations           Invitation[]
   incidents                 Incident[]
+  notificationPreferences   NotificationPreferences?
+  userPreferences           UserPreferences?
 }
 
 // Matches connect-pg-simple's expected table exactly (sid/sess/expire),
@@ -190,8 +198,9 @@ model Membership {
   role           Role
   createdAt      DateTime @default(now())
 
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  teamMemberships TeamMembership[]
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([userId, organizationId])
 }
@@ -203,10 +212,23 @@ model Team {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  memberships  TeamMembership[]
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   services     Service[]
 
   @@unique([organizationId, name])
+}
+
+model TeamMembership {
+  id           String   @id @default(uuid())
+  teamId       String
+  membershipId String
+  createdAt    DateTime @default(now())
+
+  team       Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  membership Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, membershipId])
 }
 
 model Service {
@@ -243,6 +265,28 @@ model Invitation {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   invitedBy    User?        @relation(fields: [invitedById], references: [id], onDelete: SetNull)
+}
+
+model NotificationPreferences {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailNotifications   Boolean  @default(true)
+  incidentAlerts       Boolean  @default(true)
+  investigationUpdates Boolean  @default(true)
+  workspaceInvitations Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model UserPreferences {
+  id         String     @id @default(uuid())
+  userId     String     @unique
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  timeZone   String     @default("Africa/Lagos")
+  dateFormat DateFormat @default(DD_MM_YYYY)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
 }
 
 model Incident {

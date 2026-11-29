@@ -66,13 +66,25 @@ export const createSessionMiddleware = () => {
   });
 };
 
-// Destroys every session belonging to a given user — not just the current
-// one. Needed after a password reset: session-based auth never re-checks
-// the password on existing requests, so without this, anyone already
-// logged in (e.g. an attacker who had the old, compromised password)
-// would stay logged in indefinitely even after the password changes.
-export const destroyAllSessionsForUser = async (userId: string): Promise<void> => {
+// Destroys every session belonging to a given user. Needed after a password
+// reset: session-based auth never re-checks the password on existing
+// requests, so without this, anyone already logged in (e.g. an attacker who
+// had the old, compromised password) would stay logged in indefinitely even
+// after the password changes.
+//
+// `exceptSessionId` excludes one session (the caller's own) from the purge —
+// used by an authenticated change-password flow, where the caller just
+// proved they know the current password and shouldn't be logged out of
+// their own request for it. The forgot-password flow has no current session
+// to preserve, so it omits this and clears everything.
+export const destroyAllSessionsForUser = async (
+  userId: string,
+  exceptSessionId?: string,
+): Promise<void> => {
   await prisma.session.deleteMany({
-    where: { sess: { path: ["userId"], equals: userId } },
+    where: {
+      sess: { path: ["userId"], equals: userId },
+      ...(exceptSessionId ? { sid: { not: exceptSessionId } } : {}),
+    },
   });
 };

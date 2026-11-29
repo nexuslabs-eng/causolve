@@ -143,8 +143,8 @@ Updates the complete `AuditSettingsSchema`:
 
 ## Related resources
 
-- Members and invitations: `docs/api/invitations.md`.
-- Teams and team membership: `docs/api/teams.md`.
+- Members and invitations: `docs/api/invitations/invitations.md`.
+- Teams and team membership: `docs/api/teams/teams.md`.
 - Integrations currently use simulated frontend data and have no backend
   endpoint requirement.
 

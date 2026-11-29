@@ -4,10 +4,12 @@ import type {
   Investigation,
   Invitation,
   Membership,
+  NotificationPreferences,
   Organization,
   Service,
   Team,
   User,
+  UserPreferences,
 } from "@causolve/database";
 
 export const MOCK_USER_ID = "99999999-9999-4999-8999-999999999999";
@@ -19,6 +21,8 @@ export const MOCK_INVITATION_ID = "44444444-4444-4444-8444-444444444444";
 export const MOCK_INCIDENT_ID = "33333333-3333-4333-8333-333333333333";
 export const MOCK_INCIDENT_EVENT_ID = "22222222-2222-4222-8222-222222222222";
 export const MOCK_INVESTIGATION_ID = "11111111-1111-4111-8111-111111111111";
+export const MOCK_NOTIFICATION_PREFERENCES_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+export const MOCK_USER_PREFERENCES_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
 export const buildFakeUser = (overrides: Partial<User> = {}): User => ({
   id: MOCK_USER_ID,
@@ -148,5 +152,31 @@ export const buildFakeInvitation = (overrides: Partial<FakeInvitation> = {}): Fa
   acceptedAt: null,
   revokedAt: null,
   invitedBy: { id: MOCK_USER_ID, fullName: "John Doe" },
+  ...overrides,
+});
+
+export const buildFakeNotificationPreferences = (
+  overrides: Partial<NotificationPreferences> = {},
+): NotificationPreferences => ({
+  id: MOCK_NOTIFICATION_PREFERENCES_ID,
+  userId: MOCK_USER_ID,
+  emailNotifications: true,
+  incidentAlerts: true,
+  investigationUpdates: true,
+  workspaceInvitations: true,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  ...overrides,
+});
+
+export const buildFakeUserPreferences = (
+  overrides: Partial<UserPreferences> = {},
+): UserPreferences => ({
+  id: MOCK_USER_PREFERENCES_ID,
+  userId: MOCK_USER_ID,
+  timeZone: "Africa/Lagos",
+  dateFormat: "DD_MM_YYYY",
+  createdAt: new Date(),
+  updatedAt: new Date(),
   ...overrides,
 });
