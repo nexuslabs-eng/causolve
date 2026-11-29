@@ -1,5 +1,6 @@
 import express, { type Request, type Response } from "express";
 import cors from "cors";
+import compression from "compression";
 import { env } from "./infrastructure/keys.js";
 import { createSessionMiddleware } from "./infrastructure/session.js";
 import { httpLogger } from "./middleware/httpLogger.middleware.js";
@@ -13,6 +14,8 @@ import servicesRouter from "./modules/service/services.routes.js";
 import invitationsRouter from "./modules/invitation/invitations.routes.js";
 import incidentsRouter from "./modules/incidents/incident.routes.js";
 import investigationsRouter from "./modules/investigations/investigation.routes.js";
+import workspaceRouter from "./modules/workspace/workspace.routes.js";
+import settingsRouter from "./modules/settings/settings.routes.js";
 import devRouter from "./modules/dev/dev.routes.js";
 
 const app = express();
@@ -45,6 +48,11 @@ const corsOptions: cors.CorsOptions = {
 
 // Order matters below.
 app.use(cors(corsOptions));
+// Gzips every response body over the default 1kb threshold - every response
+// here is JSON, which compresses very well. Mirrors the frontend's own
+// recent payload-weight work, just on the API side of the wire instead of
+// the bundle side.
+app.use(compression());
 app.use(httpLogger);
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
@@ -70,6 +78,8 @@ app.use(servicesRouter);
 app.use(invitationsRouter);
 app.use(incidentsRouter);
 app.use(investigationsRouter);
+app.use("/workspace", workspaceRouter);
+app.use("/settings", settingsRouter);
 
 // Dev/test-only cleanup tooling — never reachable once deployed.
 if (env.NODE_ENV !== "production") {

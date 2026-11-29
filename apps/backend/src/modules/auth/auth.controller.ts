@@ -12,12 +12,16 @@ import type {
   LogoutResponse,
   OnboardingState,
   AuthSession,
+  AuthenticatedAuthSession,
   OAuthErrorCode,
   ForgotPasswordRequest,
   ForgotPasswordResponse,
   ResetPasswordRequest,
   ResetPasswordResponse,
   ValidateResetTokenResponse,
+  UpdateProfileRequest,
+  ChangePasswordRequest,
+  ChangePasswordResponse,
 } from "contracts";
 import { PasswordResetTokenSchema } from "contracts";
 import tryCatchWrapper from "../../infrastructure/tryCatchWrapper.js";
@@ -36,6 +40,11 @@ import crypto from "node:crypto";
 import { passwordResetTemplate } from "../../infrastructure/templates/passwordReset.template.js";
 import { passwordChangedTemplate } from "../../infrastructure/templates/passwordChanged.template.js";
 import { destroyAllSessionsForUser } from "../../infrastructure/session.js";
+import {
+  getCachedSession,
+  setCachedSession,
+  invalidateCachedSession,
+} from "../../infrastructure/sessionCache.js";
 
 export const registerUser = tryCatchWrapper(
   async (req: Request<unknown, unknown, SignupRequest>, res: Response): Promise<void> => {
@@ -304,16 +313,18 @@ export const logoutUser = tryCatchWrapper(async (req: Request, res: Response): P
   });
 });
 
-export const getSession = tryCatchWrapper(async (req: Request, res: Response): Promise<void> => {
-  const userId = req.session.userId;
-
-  if (!userId) {
-    const oauthError = (req.session.oauthError ?? null) as OAuthErrorCode | null;
-    delete req.session.oauthError;
-    const response: AuthSession = { authenticated: false, oauthError };
-    sendSuccess(res, 200, response);
-    return;
+// Shared by GET /auth/session and anything else that returns a full session
+// snapshot after changing something about the user (e.g. PATCH /auth/profile)
+// — same query, same shape, built once. Returns null if the id doesn't match
+// a real user (a session pointing at a since-deleted account).
+const buildAuthenticatedSession = async (
+  userId: string,
+): Promise<AuthenticatedAuthSession | null> => {
+  const cached = getCachedSession(userId);
+  if (cached) {
+    return cached;
   }
+
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
@@ -336,14 +347,11 @@ export const getSession = tryCatchWrapper(async (req: Request, res: Response): P
   });
 
   if (!user) {
-    //session points at a deleted account - treat identically to anonymous rather than surfacing an error
-    const response: AuthSession = { authenticated: false, oauthError: null };
-    sendSuccess(res, 200, response);
-    return;
+    return null;
   }
   const membership = user.memberships[0] ?? null;
 
-  const response: AuthSession = {
+  const session: AuthenticatedAuthSession = {
     authenticated: true,
     user: {
       id: user.id,
@@ -365,8 +373,117 @@ export const getSession = tryCatchWrapper(async (req: Request, res: Response): P
       hasWorkspace: membership !== null,
     }),
   };
-  sendSuccess(res, 200, response);
+
+  setCachedSession(userId, session);
+  return session;
+};
+
+export const getSession = tryCatchWrapper(async (req: Request, res: Response): Promise<void> => {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    const oauthError = (req.session.oauthError ?? null) as OAuthErrorCode | null;
+    delete req.session.oauthError;
+    const response: AuthSession = { authenticated: false, oauthError };
+    sendSuccess(res, 200, response);
+    return;
+  }
+
+  const session = await buildAuthenticatedSession(userId);
+
+  if (!session) {
+    // session points at a deleted account - treat identically to anonymous rather than surfacing an error
+    const response: AuthSession = { authenticated: false, oauthError: null };
+    sendSuccess(res, 200, response);
+    return;
+  }
+  sendSuccess(res, 200, session);
 });
+
+export const updateProfile = tryCatchWrapper(
+  async (req: Request<unknown, unknown, UpdateProfileRequest>, res: Response): Promise<void> => {
+    const { fullName, jobRole } = req.body;
+
+    // Prisma omits undefined fields from the update's SET clause, so leaving
+    // out whichever one the request didn't include is safe here.
+    // Invalidate before rebuilding - buildAuthenticatedSession would
+    // otherwise just hand back the pre-update value it cached on some
+    // earlier read within the last 30 seconds.
+    invalidateCachedSession(req.user!.id);
+
+    await prisma.user.update({
+      where: { id: req.user!.id },
+      data: { fullName, jobRole },
+    });
+
+    // Guaranteed non-null: isAuthenticated just confirmed this user exists,
+    // and we only just updated the same row.
+    const session = await buildAuthenticatedSession(req.user!.id);
+    sendSuccess(res, 200, session!);
+  },
+);
+
+export const changePassword = tryCatchWrapper(
+  async (req: Request<unknown, unknown, ChangePasswordRequest>, res: Response): Promise<void> => {
+    const { currentPassword, newPassword } = req.body;
+    const userId = req.user!.id;
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { passwordHash: true },
+    });
+
+    // No passwordHash covers an OAuth-only account same as a wrong password -
+    // there's no valid current password they could have supplied either way.
+    const isCurrentPasswordValid =
+      !!user?.passwordHash && (await argon2.verify(user.passwordHash, currentPassword));
+
+    if (!isCurrentPasswordValid) {
+      sendError(res, 409, "CURRENT_PASSWORD_INVALID", "Your current password is incorrect.");
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      sendError(
+        res,
+        400,
+        "NEW_PASSWORD_SAME_AS_CURRENT",
+        "Your new password must be different from your current password.",
+      );
+      return;
+    }
+
+    const passwordHash = await argon2.hash(newPassword);
+    await prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash },
+    });
+
+    try {
+      // Keep the caller's own session alive - they just proved they know the
+      // current password - but log out every other device using the old one.
+      await destroyAllSessionsForUser(userId, req.session.id);
+    } catch (error) {
+      logger.error({ err: error }, "Failed to destroy other sessions after password change");
+    }
+
+    try {
+      const { subject, text, html } = passwordChangedTemplate(
+        req.user!.fullName,
+        `${env.CLIENT_URL}/auth/forgot-password`,
+      );
+      await sendEmail({ to: req.user!.email, subject, text, html });
+    } catch (error) {
+      logger.error({ err: error }, "Failed to send password-changed email");
+    }
+
+    const response: ChangePasswordResponse = {
+      changed: true,
+      changedAt: new Date().toISOString(),
+    };
+    sendSuccess(res, 200, response);
+  },
+);
 
 const PASSWORD_RESET_TOKEN_EXPIRY_MS = 15 * 60 * 1000;
 export const forgotPassword = tryCatchWrapper(

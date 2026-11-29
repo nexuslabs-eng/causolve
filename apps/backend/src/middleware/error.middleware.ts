@@ -18,6 +18,7 @@ const DATABASE_CONNECTIVITY_ERROR_CODES = new Set([
   "EAI_AGAIN",
   "ECONNREFUSED",
   "ETIMEDOUT",
+  "ECONNRESET",
 ]);
 
 const isDatabaseConnectivityError = (err: Error): boolean => {
@@ -44,9 +45,18 @@ export const appErrorHandler = (
   err: Error,
   _req: Request,
   res: Response,
-  _next: NextFunction,
+  next: NextFunction,
 ): void => {
   logger.error({ err }, "Unhandled error");
+
+  // A response can only be started once. If something downstream (e.g. an
+  // async session-store write that outlives an already-sent redirect) fails
+  // after headers went out, Express's own default handler is the only thing
+  // allowed to touch it from here — it just closes the connection.
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
 
   // Defaults for a plain, un-typed Error (e.g. a bug we didn't anticipate) —
   // never leak that it's unhandled, just report it as a generic 500.

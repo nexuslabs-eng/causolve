@@ -5,6 +5,8 @@ import {
   ResetPasswordRequestSchema,
   SignupRequestSchema,
   VerifyEmailOtpRequestSchema,
+  UpdateProfileRequestSchema,
+  ChangePasswordRequestSchema,
 } from "contracts";
 import { validateFormData } from "../../middleware/formValidate.middleware.js";
 import { customRateLimiter } from "../../middleware/rateLimit.middleware.js";
@@ -18,6 +20,8 @@ import {
   forgotPassword,
   resetPassword,
   validateResetToken,
+  updateProfile,
+  changePassword,
 } from "./auth.controller.js";
 import { isAuthenticated } from "../../middleware/auth.middleware.js";
 import { googleCallBack, googleSignIn } from "./google.controller.js";
@@ -48,7 +52,12 @@ router.post(
   resendVerificationCode,
 );
 
-router.post("/login", customRateLimiter(10, 15), validateFormData(LoginRequestSchema), loginUser);
+router.post(
+  "/login",
+  customRateLimiter(env.NODE_ENV === "test" ? 100 : 10, 15),
+  validateFormData(LoginRequestSchema),
+  loginUser,
+);
 
 router.post("/logout", isAuthenticated, logoutUser);
 
@@ -62,6 +71,21 @@ router.post(
 router.post("/reset-password", validateFormData(ResetPasswordRequestSchema), resetPassword);
 
 router.get("/reset-password/validate", validateResetToken);
+
+router.patch(
+  "/profile",
+  isAuthenticated,
+  validateFormData(UpdateProfileRequestSchema),
+  updateProfile,
+);
+
+router.post(
+  "/change-password",
+  customRateLimiter(5, 15, true, "PASSWORD_CHANGE_RATE_LIMITED"), // 5 attempts per 15 minutes per session
+  isAuthenticated,
+  validateFormData(ChangePasswordRequestSchema),
+  changePassword,
+);
 
 router.get("/session", getSession);
 

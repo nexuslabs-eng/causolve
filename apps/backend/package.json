@@ -22,6 +22,7 @@
     "@causolve/database": "workspace:*",
     "arctic": "^3.7.0",
     "argon2": "^0.45.1",
+    "compression": "^1.8.1",
     "connect-pg-simple": "^10.0.0",
     "contracts": "workspace:*",
     "cors": "^2.8.6",
@@ -29,12 +30,14 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.0",
     "express-session": "^1.19.0",
+    "node-cache": "^5.1.2",
     "nodemailer": "^10.0.9",
     "pino": "^10.3.1",
     "pino-http": "^11.0.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@types/compression": "^1.8.1",
     "@types/connect-pg-simple": "^7.0.3",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
