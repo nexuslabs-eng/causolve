@@ -151,6 +151,7 @@ export const verifyEmail = tryCatchWrapper(
         verificationCodeExpires: null,
       },
     });
+    invalidateCachedSession(userId);
 
     try {
       const { subject, text, html } = welcomeEmailTemplate(req.user!.fullName, env.CLIENT_URL);

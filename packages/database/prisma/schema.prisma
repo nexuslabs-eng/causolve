@@ -274,7 +274,6 @@ model NotificationPreferences {
   emailNotifications   Boolean  @default(true)
   incidentAlerts       Boolean  @default(true)
   investigationUpdates Boolean  @default(true)
-  workspaceInvitations Boolean  @default(true)
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 }
