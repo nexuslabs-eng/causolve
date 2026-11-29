@@ -73,8 +73,7 @@ provisioning step, and no `404` for "not set up yet."
 {
   "emailNotifications": true,
   "incidentAlerts": true,
-  "investigationUpdates": true,
-  "workspaceInvitations": true
+  "investigationUpdates": true
 }
 ```
 

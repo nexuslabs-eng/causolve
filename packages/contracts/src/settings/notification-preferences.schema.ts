@@ -4,7 +4,6 @@ export const NotificationPreferencesSchema = z.object({
   emailNotifications: z.boolean(),
   incidentAlerts: z.boolean(),
   investigationUpdates: z.boolean(),
-  workspaceInvitations: z.boolean(),
 });
 
 export const UpdateNotificationPreferencesRequestSchema =

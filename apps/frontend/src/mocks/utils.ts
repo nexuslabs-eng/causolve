@@ -51,7 +51,6 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   emailNotifications: true,
   incidentAlerts: true,
   investigationUpdates: true,
-  workspaceInvitations: true,
 };
 
 export let notificationPreferences = NotificationPreferencesSchema.parse(

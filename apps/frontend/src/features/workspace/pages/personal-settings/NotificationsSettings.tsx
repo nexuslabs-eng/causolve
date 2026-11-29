@@ -6,11 +6,7 @@ import { SettingsLoadError } from "@/features/workspace/components/SettingsLoadE
 import { SettingsPageLoading } from "@/features/workspace/components/SettingsPageLoading";
 import { toast } from "sonner";
 
-type PreferenceKey =
-  | "emailNotifications"
-  | "incidentAlerts"
-  | "investigationUpdates"
-  | "workspaceInvitations";
+type PreferenceKey = "emailNotifications" | "incidentAlerts" | "investigationUpdates";
 
 const preferenceItems: Array<{
   key: PreferenceKey;
@@ -31,11 +27,6 @@ const preferenceItems: Array<{
     key: "investigationUpdates",
     title: "Investigation updates",
     description: "Receive updates about investigations you are involved in.",
-  },
-  {
-    key: "workspaceInvitations",
-    title: "Workspace invitations",
-    description: "Receive notifications when you are invited to a workspace.",
   },
 ];
 
