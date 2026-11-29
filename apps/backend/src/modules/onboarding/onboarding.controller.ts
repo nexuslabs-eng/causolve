@@ -15,6 +15,7 @@ import { sendEmail } from "../../infrastructure/email.service.js";
 import { onboardingCompleteTemplate } from "../../infrastructure/templates/onboardingComplete.template.js";
 import { logger } from "../../infrastructure/logger.js";
 import { env } from "../../infrastructure/keys.js";
+import { invalidateCachedSession } from "../../infrastructure/sessionCache.js";
 
 export const createWorkspace = tryCatchWrapper(
   async (req: Request<unknown, unknown, WorkspaceSetupRequest>, res: Response): Promise<void> => {
@@ -58,6 +59,7 @@ export const createWorkspace = tryCatchWrapper(
       }
       throw error;
     }
+    invalidateCachedSession(req.user!.id);
 
     const response: WorkspaceSetupResponse = {
       organizationId: organization.id,
@@ -120,6 +122,7 @@ export const completeProfile = tryCatchWrapper(
         onboardingCompletedAt,
       },
     });
+    invalidateCachedSession(req.user!.id);
 
     try {
       const { subject, text, html } = onboardingCompleteTemplate(
