@@ -21,6 +21,7 @@ export const getNotificationPreferences = tryCatchWrapper(
       emailNotifications: preferences.emailNotifications,
       incidentAlerts: preferences.incidentAlerts,
       investigationUpdates: preferences.investigationUpdates,
+      workspaceInvitations: preferences.workspaceInvitations,
     };
     sendSuccess(res, 200, response);
   },
@@ -44,6 +45,7 @@ export const updateNotificationPreferences = tryCatchWrapper(
       emailNotifications: preferences.emailNotifications,
       incidentAlerts: preferences.incidentAlerts,
       investigationUpdates: preferences.investigationUpdates,
+      workspaceInvitations: preferences.workspaceInvitations,
     };
     sendSuccess(res, 200, response);
   },

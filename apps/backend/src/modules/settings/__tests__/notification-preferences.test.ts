@@ -29,6 +29,7 @@ describe("GET /settings/notifications", () => {
       emailNotifications: true,
       incidentAlerts: true,
       investigationUpdates: true,
+      workspaceInvitations: true,
     });
     expect(prismaMock.notificationPreferences.upsert).toHaveBeenCalledWith({
       where: { userId: fakeUser.id },
@@ -60,6 +61,7 @@ describe("PATCH /settings/notifications", () => {
       incidentAlerts: false,
       emailNotifications: true,
       investigationUpdates: true,
+      workspaceInvitations: true,
     });
     expect(prismaMock.notificationPreferences.upsert).toHaveBeenCalledWith({
       where: { userId: fakeUser.id },

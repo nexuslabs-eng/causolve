@@ -163,6 +163,7 @@ export const buildFakeNotificationPreferences = (
   emailNotifications: true,
   incidentAlerts: true,
   investigationUpdates: true,
+  workspaceInvitations: true,
   createdAt: new Date(),
   updatedAt: new Date(),
   ...overrides,
