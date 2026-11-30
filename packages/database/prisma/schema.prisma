@@ -140,6 +140,26 @@ enum DateFormat {
   YYYY_MM_DD
 }
 
+enum AuditExportPermission {
+  ADMINS_ONLY
+  ADMINS_AND_AUDITORS
+  ALL_MEMBERS
+}
+
+enum AuditEventCategory {
+  MEMBERSHIP
+  SETTINGS
+  INTEGRATIONS
+  INCIDENTS
+  INVESTIGATIONS
+  REMEDIATION
+}
+
+enum EvidenceCollectionTimeoutUnit {
+  SECONDS
+  MINUTES
+}
+
 model User {
   id                        String                   @id @default(uuid())
   fullName                  String
@@ -177,18 +197,22 @@ model Session {
 }
 
 model Organization {
-  id               String       @id @default(uuid())
-  name             String
-  slug             String       @unique
-  teamSize         TeamSize?
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
-  incidentSequence Int          @default(0)
-  memberships      Membership[]
-  teams            Team[]
-  services         Service[]
-  invitations      Invitation[]
-  incidents        Incident[]
+  id                    String                 @id @default(uuid())
+  name                  String
+  slug                  String                 @unique
+  teamSize              TeamSize?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  incidentSequence      Int                    @default(0)
+  memberships           Membership[]
+  teams                 Team[]
+  services              Service[]
+  invitations           Invitation[]
+  incidents             Incident[]
+  aiEvidenceSettings    AiEvidenceSettings?
+  approvalSettings      ApprovalSettings?
+  auditSettings         AuditSettings?
+  investigationSettings InvestigationSettings?
 }
 
 model Membership {
@@ -286,6 +310,59 @@ model UserPreferences {
   dateFormat DateFormat @default(DD_MM_YYYY)
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
+}
+
+model AiEvidenceSettings {
+  id                      String   @id @default(uuid())
+  organizationId          String   @unique
+  aiAssistanceEnabled     Boolean  @default(true)
+  humanApprovalRequired   Boolean  @default(true)
+  externalEvidenceAllowed Boolean  @default(false)
+  evidenceRetentionDays   Int      @default(90)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model ApprovalSettings {
+  id                               String   @id @default(uuid())
+  organizationId                   String   @unique
+  requireApprovalBeforeRemediation Boolean  @default(true)
+  minimumRequiredApprovals         Int      @default(1)
+  automaticRemediationEnabled      Boolean  @default(false)
+  approvalTimeoutHours             Int      @default(24)
+  createdAt                        DateTime @default(now())
+  updatedAt                        DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model AuditSettings {
+  id                        String                @id @default(uuid())
+  organizationId            String                @unique
+  retentionPeriodDays       Int                   @default(365)
+  exportPermission          AuditExportPermission @default(ADMINS_ONLY)
+  eventCategories           AuditEventCategory[]  @default([MEMBERSHIP, SETTINGS, INTEGRATIONS, INCIDENTS, INVESTIGATIONS, REMEDIATION])
+  complianceArchivalEnabled Boolean               @default(false)
+  createdAt                 DateTime              @default(now())
+  updatedAt                 DateTime              @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model InvestigationSettings {
+  id                             String                        @id @default(uuid())
+  organizationId                 String                        @unique
+  autoStartInvestigations        Boolean                       @default(true)
+  evidenceCollectionTimeoutValue Int                           @default(15)
+  evidenceCollectionTimeoutUnit  EvidenceCollectionTimeoutUnit @default(MINUTES)
+  maxEvidenceItems               Int                           @default(100)
+  requireEvidenceAttribution     Boolean                       @default(true)
+  createdAt                      DateTime                      @default(now())
+  updatedAt                      DateTime                      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
 
 model Incident {
