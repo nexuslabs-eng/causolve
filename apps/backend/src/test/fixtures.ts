@@ -1,7 +1,11 @@
 import type {
+  AiEvidenceSettings,
+  ApprovalSettings,
+  AuditSettings,
   Incident,
   IncidentEvent,
   Investigation,
+  InvestigationSettings,
   Invitation,
   Membership,
   NotificationPreferences,
@@ -23,6 +27,10 @@ export const MOCK_INCIDENT_EVENT_ID = "22222222-2222-4222-8222-222222222222";
 export const MOCK_INVESTIGATION_ID = "11111111-1111-4111-8111-111111111111";
 export const MOCK_NOTIFICATION_PREFERENCES_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 export const MOCK_USER_PREFERENCES_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+export const MOCK_AI_EVIDENCE_SETTINGS_ID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+export const MOCK_APPROVAL_SETTINGS_ID = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+export const MOCK_AUDIT_SETTINGS_ID = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+export const MOCK_INVESTIGATION_SETTINGS_ID = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 
 export const buildFakeUser = (overrides: Partial<User> = {}): User => ({
   id: MOCK_USER_ID,
@@ -175,6 +183,68 @@ export const buildFakeUserPreferences = (
   userId: MOCK_USER_ID,
   timeZone: "Africa/Lagos",
   dateFormat: "DD_MM_YYYY",
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  ...overrides,
+});
+
+export const buildFakeAiEvidenceSettings = (
+  overrides: Partial<AiEvidenceSettings> = {},
+): AiEvidenceSettings => ({
+  id: MOCK_AI_EVIDENCE_SETTINGS_ID,
+  organizationId: MOCK_ORGANIZATION_ID,
+  aiAssistanceEnabled: true,
+  humanApprovalRequired: true,
+  externalEvidenceAllowed: false,
+  evidenceRetentionDays: 90,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  ...overrides,
+});
+
+export const buildFakeApprovalSettings = (
+  overrides: Partial<ApprovalSettings> = {},
+): ApprovalSettings => ({
+  id: MOCK_APPROVAL_SETTINGS_ID,
+  organizationId: MOCK_ORGANIZATION_ID,
+  requireApprovalBeforeRemediation: true,
+  minimumRequiredApprovals: 1,
+  automaticRemediationEnabled: false,
+  approvalTimeoutHours: 24,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  ...overrides,
+});
+
+export const buildFakeAuditSettings = (overrides: Partial<AuditSettings> = {}): AuditSettings => ({
+  id: MOCK_AUDIT_SETTINGS_ID,
+  organizationId: MOCK_ORGANIZATION_ID,
+  retentionPeriodDays: 365,
+  exportPermission: "ADMINS_ONLY",
+  eventCategories: [
+    "MEMBERSHIP",
+    "SETTINGS",
+    "INTEGRATIONS",
+    "INCIDENTS",
+    "INVESTIGATIONS",
+    "REMEDIATION",
+  ],
+  complianceArchivalEnabled: false,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  ...overrides,
+});
+
+export const buildFakeInvestigationSettings = (
+  overrides: Partial<InvestigationSettings> = {},
+): InvestigationSettings => ({
+  id: MOCK_INVESTIGATION_SETTINGS_ID,
+  organizationId: MOCK_ORGANIZATION_ID,
+  autoStartInvestigations: true,
+  evidenceCollectionTimeoutValue: 15,
+  evidenceCollectionTimeoutUnit: "MINUTES",
+  maxEvidenceItems: 100,
+  requireEvidenceAttribution: true,
   createdAt: new Date(),
   updatedAt: new Date(),
   ...overrides,

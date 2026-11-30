@@ -10,7 +10,7 @@ import {
   updateNotificationPreferences,
   getUserPreferences,
   updateUserPreferences,
-} from "./settings.controller.js";
+} from "./personal-settings.controller.js";
 
 const router = Router();
 

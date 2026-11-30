@@ -15,7 +15,8 @@ import invitationsRouter from "./modules/invitation/invitations.routes.js";
 import incidentsRouter from "./modules/incidents/incident.routes.js";
 import investigationsRouter from "./modules/investigations/investigation.routes.js";
 import workspaceRouter from "./modules/workspace/workspace.routes.js";
-import settingsRouter from "./modules/settings/settings.routes.js";
+import personalSettingsRouter from "./modules/personal-settings/personal-settings.routes.js";
+import organizationSettingsRouter from "./modules/organization-settings/organization-settings.routes.js";
 import devRouter from "./modules/dev/dev.routes.js";
 
 const app = express();
@@ -79,7 +80,8 @@ app.use(invitationsRouter);
 app.use(incidentsRouter);
 app.use(investigationsRouter);
 app.use("/workspace", workspaceRouter);
-app.use("/settings", settingsRouter);
+app.use("/settings", personalSettingsRouter);
+app.use(organizationSettingsRouter);
 
 // Dev/test-only cleanup tooling — never reachable once deployed.
 if (env.NODE_ENV !== "production") {
