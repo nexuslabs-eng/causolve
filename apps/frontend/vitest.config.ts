@@ -18,5 +18,9 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     exclude: [...defaultExclude, "e2e/**"],
+
+    pool: "threads",
+    maxWorkers: 1,
+    fileParallelism: false,
   },
 });

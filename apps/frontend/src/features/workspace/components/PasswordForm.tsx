@@ -81,7 +81,7 @@ export const PasswordForm = () => {
       </Field>
 
       <Field
-        name="newPassword"
+        name="confirmPassword"
         invalid={passwordForm.formState.errors.confirmPassword ? true : undefined}
       >
         <FieldLabel>Confirm new password</FieldLabel>
