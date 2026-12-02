@@ -20,6 +20,7 @@ export const PWAUpdatePrompt = () => {
     offlineReady: [, setOfflineReady],
     updateServiceWorker,
   } = useRegisterSW({
+    immediate: true,
     onRegisteredSW(swUrl, registration) {
       if (import.meta.env.DEV) {
         console.log("Service worker registered:", swUrl, registration);
