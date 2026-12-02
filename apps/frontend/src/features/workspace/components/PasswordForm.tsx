@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { PasswordInput } from "@/features/auth/components/PasswordInput";
 import { useChangePassword } from "@/features/auth/hooks/use-change-password";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -41,44 +42,32 @@ export const PasswordForm = () => {
 
   return (
     <form className="mt-6 max-w-xl space-y-5" onSubmit={passwordForm.handleSubmit(submitPassword)}>
-      <div>
-        <label htmlFor="currentPassword" className="text-sm font-medium text-foreground">
-          Current password
-        </label>
+      <Field
+        name="currentPassword"
+        invalid={passwordForm.formState.errors.currentPassword ? true : undefined}
+      >
+        <FieldLabel>Current password</FieldLabel>
 
-        <Input
-          id="currentPassword"
-          type="password"
-          className="mt-2"
+        <PasswordInput
           autoComplete="current-password"
-          aria-invalid={passwordForm.formState.errors.currentPassword ? true : undefined}
-          aria-describedby={
-            passwordForm.formState.errors.currentPassword ? "currentPassword-error" : undefined
-          }
+          placeholder="Enter current password"
           {...passwordForm.register("currentPassword")}
         />
 
-        {passwordForm.formState.errors.currentPassword && (
-          <p id="currentPassword-error" className="mt-2 text-sm text-destructive" role="alert">
-            {passwordForm.formState.errors.currentPassword.message}
-          </p>
-        )}
-      </div>
+        <FieldError match={Boolean(passwordForm.formState.errors.currentPassword)}>
+          {passwordForm.formState.errors.currentPassword?.message}
+        </FieldError>
+      </Field>
 
-      <div>
-        <label htmlFor="newPassword" className="text-sm font-medium text-foreground">
-          New password
-        </label>
+      <Field
+        name="newPassword"
+        invalid={passwordForm.formState.errors.newPassword ? true : undefined}
+      >
+        <FieldLabel>New password</FieldLabel>
 
-        <Input
-          id="newPassword"
-          type="password"
-          className="mt-2"
+        <PasswordInput
           autoComplete="new-password"
-          aria-invalid={passwordForm.formState.errors.newPassword ? true : undefined}
-          aria-describedby={
-            passwordForm.formState.errors.newPassword ? "newPassword-error" : undefined
-          }
+          placeholder="Enter new password"
           {...passwordForm.register("newPassword")}
         />
 
@@ -86,36 +75,27 @@ export const PasswordForm = () => {
           Use at least 10 characters with uppercase, lowercase, number, and special character.
         </p>
 
-        {passwordForm.formState.errors.newPassword && (
-          <p id="newPassword-error" className="mt-2 text-sm text-destructive" role="alert">
-            {passwordForm.formState.errors.newPassword.message}
-          </p>
-        )}
-      </div>
+        <FieldError match={Boolean(passwordForm.formState.errors.newPassword)}>
+          {passwordForm.formState.errors.newPassword?.message}
+        </FieldError>
+      </Field>
 
-      <div>
-        <label htmlFor="confirmPassword" className="text-sm font-medium text-foreground">
-          Confirm new password
-        </label>
+      <Field
+        name="newPassword"
+        invalid={passwordForm.formState.errors.confirmPassword ? true : undefined}
+      >
+        <FieldLabel>Confirm new password</FieldLabel>
 
-        <Input
-          id="confirmPassword"
-          type="password"
-          className="mt-2"
+        <PasswordInput
           autoComplete="new-password"
-          aria-invalid={passwordForm.formState.errors.confirmPassword ? true : undefined}
-          aria-describedby={
-            passwordForm.formState.errors.confirmPassword ? "confirmPassword-error" : undefined
-          }
+          placeholder="Confirm new password"
           {...passwordForm.register("confirmPassword")}
         />
 
-        {passwordForm.formState.errors.confirmPassword && (
-          <p id="confirmPassword-error" className="mt-2 text-sm text-destructive" role="alert">
-            {passwordForm.formState.errors.confirmPassword.message}
-          </p>
-        )}
-      </div>
+        <FieldError match={Boolean(passwordForm.formState.errors.confirmPassword)}>
+          {passwordForm.formState.errors.confirmPassword?.message}
+        </FieldError>
+      </Field>
 
       <Button
         type="submit"

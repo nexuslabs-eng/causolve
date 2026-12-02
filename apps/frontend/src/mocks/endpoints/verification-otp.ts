@@ -1,6 +1,11 @@
 import { ResendVerificationCodeResponseSchema } from "contracts/auth/email-verification.schema";
 import { http, HttpResponse } from "msw";
-import { apiError, authSession, issueVerificationCode } from "@/mocks/utils";
+import {
+  apiError,
+  authSession,
+  getMockVerificationCode,
+  issueVerificationCode,
+} from "@/mocks/utils";
 import { apiEndpoint } from "@/lib/api/api-config";
 
 export const resendVerificationOtp = http.post(apiEndpoint("/auth/resend-verification-otp"), () => {
@@ -13,9 +18,10 @@ export const resendVerificationOtp = http.post(apiEndpoint("/auth/resend-verific
 
   issueVerificationCode(authSession.user.email);
 
-  return HttpResponse.json(
-    ResendVerificationCodeResponseSchema.parse({
+  return HttpResponse.json({
+    ...ResendVerificationCodeResponseSchema.parse({
       accepted: true,
     }),
-  );
+    verificationCode: getMockVerificationCode(authSession.user.email),
+  });
 });
