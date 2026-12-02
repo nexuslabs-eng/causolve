@@ -1,6 +1,12 @@
 import { SignupRequestSchema, SignupResponseSchema } from "contracts/auth/signup.schema";
 import { http, HttpResponse } from "msw";
-import { apiError, hasMockAccount, registerMockAccount, resetMockProfile } from "@/mocks/utils";
+import {
+  apiError,
+  getMockVerificationCode,
+  hasMockAccount,
+  registerMockAccount,
+  resetMockProfile,
+} from "@/mocks/utils";
 import { apiEndpoint } from "@/lib/api/api-config";
 
 export const signupAccount = http.post(apiEndpoint("/auth/signup"), async ({ request }) => {
@@ -27,5 +33,11 @@ export const signupAccount = http.post(apiEndpoint("/auth/signup"), async ({ req
     nextStep: "VERIFY_EMAIL",
   });
 
-  return HttpResponse.json(response, { status: 201 });
+  return HttpResponse.json(
+    {
+      ...response,
+      verificationCode: getMockVerificationCode(result.data.email),
+    },
+    { status: 201 },
+  );
 });
