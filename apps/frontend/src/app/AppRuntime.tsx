@@ -6,20 +6,13 @@ import { router } from "@/app/router/router";
 import { queryClient } from "@/lib/query-client";
 
 import { PWAInstallPrompt } from "@/components/pwa/PWAInstallPrompt";
+import { PWAUpdatePrompt } from "@/components/pwa/PWAUpdatePrompt";
 
 const ReactQueryDevtools = lazy(async () => {
   const module = await import("@tanstack/react-query-devtools");
 
   return {
     default: module.ReactQueryDevtools,
-  };
-});
-
-const PWAUpdatePrompt = lazy(async () => {
-  const module = await import("@/components/pwa/PWAUpdatePrompt");
-
-  return {
-    default: module.PWAUpdatePrompt,
   };
 });
 
