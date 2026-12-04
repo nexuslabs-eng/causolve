@@ -298,7 +298,9 @@ const TeamMembersDialog = ({
                           <SelectContent>
                             {availableMembers.map((member) => (
                               <SelectItem key={member.membershipId} value={member.membershipId}>
-                                {member.fullName} · {member.email}
+                                {member.fullName}
+                                <span className="text-primary">&middot;</span>
+                                {ROLE_LABELS[member.role]}
                               </SelectItem>
                             ))}
                           </SelectContent>
