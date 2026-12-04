@@ -57,12 +57,13 @@ export const TeamsList = ({
     );
   if (data.items.length === 0)
     return (
-      <div className="flex min-h-40 flex-col items-center justify-center rounded-md border border-dashed border-border px-6 text-center">
+      <div className="flex min-h-40 flex-col items-center justify-center rounded-md border border-dashed border-border p-6 text-center">
         <Users aria-hidden="true" className="size-6 text-muted-foreground" />
         <p className="mt-3 text-sm font-medium text-foreground">No teams yet</p>
         <p className="mt-1 text-sm text-muted-foreground">
           Create a team to organize members operationally.
         </p>
+
         <Button className="mt-4" type="button" variant="subtle" onClick={onCreate}>
           <Plus aria-hidden="true" />
           Create team
@@ -93,6 +94,7 @@ export const TeamsList = ({
             >
               Previous
             </Button>
+
             <Button
               type="button"
               size="sm"

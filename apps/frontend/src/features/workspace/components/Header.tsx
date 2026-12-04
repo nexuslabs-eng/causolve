@@ -35,22 +35,13 @@ export const Header = ({ onOpenNavigation, collapsed, onToggleSidebar }: HeaderP
     .slice(0, 2)
     .toUpperCase();
 
-  const workspaceName = session?.authenticated
-    ? (session.activeWorkspace?.name ?? "Causolve workspace")
-    : "Causolve workspace";
-
   const isPersonalSettings = pathname === "/settings" || pathname.startsWith("/settings/");
   const isWorkspaceSettings = pathname.startsWith("/workspace/settings");
-  const sectionLabel = pathname.split("/").filter(Boolean).at(-1);
 
   const pageLabel = isWorkspaceSettings
-    ? sectionLabel === "general"
-      ? "General"
-      : "Workspace settings"
+    ? "Workspace settings"
     : isPersonalSettings
-      ? sectionLabel === "profile"
-        ? "My profile"
-        : "Personal settings"
+      ? "Personal settings"
       : "Overview";
 
   return (
@@ -82,12 +73,7 @@ export const Header = ({ onOpenNavigation, collapsed, onToggleSidebar }: HeaderP
       )}
 
       <div className="flex min-w-0 items-center gap-2 text-sm">
-        <span className="hidden text-muted-foreground sm:inline">{workspaceName}</span>
-        <span className="hidden text-muted-foreground sm:inline">/</span>
         <span className="truncate font-medium text-foreground">{pageLabel}</span>
-        <span className="ml-1 hidden border-l border-border pl-3 font-mono text-[10px] uppercase text-muted-foreground lg:inline">
-          Production
-        </span>
       </div>
 
       <div className="ml-auto flex items-center gap-1.5">
@@ -98,10 +84,12 @@ export const Header = ({ onOpenNavigation, collapsed, onToggleSidebar }: HeaderP
         >
           <Search className="size-3.5" />
           <span className="flex-1">Search incidents, services...</span>
+
           <kbd className="rounded border border-border bg-surface-inset px-1.5 py-0.5 font-mono text-[10px]">
             ⌘ K
           </kbd>
         </button>
+
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Search">

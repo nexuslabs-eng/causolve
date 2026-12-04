@@ -101,17 +101,20 @@ const TeamsSettings = () => {
 
   return (
     <div className="min-w-0">
-      <header className="flex min-w-0 items-start justify-between gap-4 border-b border-border pb-5">
+      <header className="flex min-w-0 items-center justify-between gap-4 border-b border-border pb-5">
         <div className="min-w-0 flex-1">
           <h1 className="mt-2 text-2xl font-semibold text-foreground">Teams</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             Organize workspace members into teams for operational work.
           </p>
         </div>
-        <Button className="shrink-0" type="button" variant="brand" onClick={openCreate}>
-          <Plus />
-          Create team
-        </Button>
+
+        {!!teamsQuery.data?.items.length && (
+          <Button className="shrink-0" type="button" variant="brand" onClick={openCreate}>
+            <Plus aria-hidden="true" />
+            Create team
+          </Button>
+        )}
       </header>
 
       <section className="mt-6 min-w-0">

@@ -148,7 +148,10 @@ export const AiEvidenceSettingsForm = ({ settings, canEdit, onSave }: Props) => 
         </span>
       </label>
 
-      <Field invalid={Boolean(errors.evidenceRetentionDays)}>
+      <Field
+        invalid={Boolean(errors.evidenceRetentionDays)}
+        className="w-full md:w-9/12 max-w-[520px]"
+      >
         <FieldLabel>Evidence retention period</FieldLabel>
 
         {settings ? (

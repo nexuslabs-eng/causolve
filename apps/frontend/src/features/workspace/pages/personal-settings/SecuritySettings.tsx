@@ -21,7 +21,7 @@ export const SecuritySettings = () => {
   };
 
   return (
-    <div>
+    <div className="@container/security">
       <header className="border-b border-border pb-6">
         <h1 className="mt-2 text-2xl font-semibold text-foreground">Account & security</h1>
 
@@ -63,7 +63,7 @@ export const SecuritySettings = () => {
       </section>
 
       {import.meta.env.DEV && (
-        <section className="mt-8 rounded-lg border border-destructive/30 bg-destructive/5 p-5">
+        <section className="flex flex-col @[580px]/security:flex-row justify-between @[580px]/security:items-center @[580px]/security:gap-5 mt-8 rounded-lg border border-destructive/30 bg-destructive/5 p-5">
           <div className="flex items-start gap-3">
             <Trash2 className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
 
@@ -73,19 +73,19 @@ export const SecuritySettings = () => {
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 Permanently delete your account and its associated data.
               </p>
-
-              <Button
-                type="button"
-                variant="destructive"
-                className="mt-4"
-                disabled={!user?.email}
-                onClick={openDeleteDialog}
-              >
-                <Trash2 aria-hidden="true" />
-                Delete account
-              </Button>
             </div>
           </div>
+
+          <Button
+            type="button"
+            variant="destructive"
+            className="mt-4 w-fit"
+            disabled={!user?.email}
+            onClick={openDeleteDialog}
+          >
+            <Trash2 aria-hidden="true" />
+            Delete account
+          </Button>
         </section>
       )}
 

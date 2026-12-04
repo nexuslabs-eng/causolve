@@ -23,7 +23,7 @@ const MembersSettings = () => {
 
   return (
     <div className="min-w-0">
-      <header className="flex min-w-0 items-start justify-between gap-4 border-b border-border pb-5">
+      <header className="flex min-w-0 items-center justify-between gap-4 border-b border-border pb-5">
         <div className="min-w-0 flex-1">
           <h1 className="mt-2 text-2xl font-semibold text-foreground">Members & roles</h1>
 

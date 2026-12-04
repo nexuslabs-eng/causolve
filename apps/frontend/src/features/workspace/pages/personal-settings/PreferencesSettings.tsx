@@ -64,7 +64,7 @@ const PreferencesForm = ({
   };
 
   return (
-    <form className="mt-8 max-w-2xl space-y-8" onSubmit={handleSubmit}>
+    <form className="mt-8 space-y-8" onSubmit={handleSubmit}>
       <section className="border-b border-border pb-6">
         <h2 className="font-medium text-foreground">Appearance</h2>
 
@@ -81,7 +81,7 @@ const PreferencesForm = ({
               }
             }}
           >
-            <SelectTrigger id="theme" className="mt-2 h-11 w-full">
+            <SelectTrigger id="theme" className="mt-2 h-11 w-full md:w-9/12 max-w-130">
               <SelectValue placeholder="Select theme mode" />
             </SelectTrigger>
 
@@ -114,7 +114,7 @@ const PreferencesForm = ({
               }
             }}
           >
-            <SelectTrigger id="timeZone" className="mt-2 h-11 w-full">
+            <SelectTrigger id="timeZone" className="mt-2 h-11 w-full md:w-9/12 max-w-130">
               <SelectValue placeholder="Select your time zone" />
             </SelectTrigger>
 
@@ -142,7 +142,7 @@ const PreferencesForm = ({
               }
             }}
           >
-            <SelectTrigger id="dateFormat" className="mt-2 h-11 w-full">
+            <SelectTrigger id="dateFormat" className="mt-2 h-11 w-full md:w-9/12 max-w-130">
               <SelectValue>{dateFormat ? DATE_FORMAT_LABELS[dateFormat] : undefined}</SelectValue>
             </SelectTrigger>
 

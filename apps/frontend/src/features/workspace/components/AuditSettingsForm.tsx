@@ -5,6 +5,7 @@ import { Loader, Pencil, Save, X } from "lucide-react";
 
 import {
   AuditEventCategorySchema,
+  AuditExportPermissionSchema,
   AuditSettingsSchema,
   type AuditEventCategory,
   type AuditExportPermission,
@@ -38,6 +39,7 @@ const EVENT_CATEGORY_LABELS: Record<AuditEventCategory, string> = {
   REMEDIATION: "Remediation actions",
 };
 
+const EXPORT_PERMISSION = AuditExportPermissionSchema.options;
 const EVENT_CATEGORIES = AuditEventCategorySchema.options;
 
 type Props = {
@@ -127,7 +129,10 @@ export const AuditSettingsForm = ({ settings, canEdit, onSave }: Props) => {
         )}
       </div>
 
-      <Field invalid={Boolean(errors.retentionPeriodDays)}>
+      <Field
+        invalid={Boolean(errors.retentionPeriodDays)}
+        className="w-full md:w-9/12 max-w-[520px]"
+      >
         <FieldLabel>Audit log retention period</FieldLabel>
         {settings ? (
           <Input
@@ -146,13 +151,13 @@ export const AuditSettingsForm = ({ settings, canEdit, onSave }: Props) => {
         <FieldError>{errors.retentionPeriodDays?.message}</FieldError>
       </Field>
 
-      <Field invalid={Boolean(errors.exportPermission)}>
+      <Field invalid={Boolean(errors.exportPermission)} className="w-full md:w-9/12 max-w-[520px]">
         <FieldLabel>Audit log export permissions</FieldLabel>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Choose which workspace members can export the audit log.
         </p>
         <Select
-          value={settings ? exportPermission : null}
+          value={settings ? EXPORT_PERMISSION_LABELS[exportPermission!] : null}
           disabled={controlsDisabled}
           onValueChange={(value) => {
             if (value) {
@@ -167,9 +172,9 @@ export const AuditSettingsForm = ({ settings, canEdit, onSave }: Props) => {
             <SelectValue placeholder="Select export permissions" />
           </SelectTrigger>
           <SelectContent>
-            {Object.entries(EXPORT_PERMISSION_LABELS).map(([value, label]) => (
+            {EXPORT_PERMISSION.map((value) => (
               <SelectItem key={value} value={value}>
-                {label}
+                {EXPORT_PERMISSION_LABELS[value]}
               </SelectItem>
             ))}
           </SelectContent>

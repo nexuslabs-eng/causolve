@@ -101,7 +101,10 @@ export const InvestigationSettingsForm = ({ settings, canEdit, onSave }: Props) 
         )}
       </div>
 
-      <Field invalid={Boolean(errors.evidenceCollectionTimeout)}>
+      <Field
+        invalid={Boolean(errors.evidenceCollectionTimeout)}
+        className="w-full md:w-9/12 max-w-[520px]"
+      >
         <FieldLabel>Evidence collection timeout</FieldLabel>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Set how long evidence collection may run before it times out. Choose seconds for precise
@@ -164,7 +167,7 @@ export const InvestigationSettingsForm = ({ settings, canEdit, onSave }: Props) 
         </FieldError>
       </Field>
 
-      <Field invalid={Boolean(errors.maxEvidenceItems)}>
+      <Field invalid={Boolean(errors.maxEvidenceItems)} className="w-full md:w-9/12 max-w-[520px]">
         <FieldLabel>Maximum evidence items</FieldLabel>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Limit the number of evidence items collected for one investigation.
