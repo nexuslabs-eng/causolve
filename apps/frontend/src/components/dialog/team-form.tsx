@@ -79,7 +79,7 @@ export const TeamFormDialog = ({
                   {saving ? (
                     <>
                       <Loader className="animate-spin" />
-                      Saving...
+                      Creating...
                     </>
                   ) : team ? (
                     "Save changes"

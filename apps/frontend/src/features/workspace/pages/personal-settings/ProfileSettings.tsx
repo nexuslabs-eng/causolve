@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { RoleSchema } from "contracts/common/enums";
 
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { ProfileForms } from "@/features/workspace/components/ProfileForms";
@@ -12,6 +13,13 @@ const WORKSPACE_ROLE_LABELS: Record<(typeof RoleSchema.options)[number], string>
   INCIDENT_COMMANDER: "Incident commander",
   ADMIN: "Administrator",
 };
+
+export const WORKSPACE_ROLE_VARIANTS = {
+  OBSERVER: "neutral",
+  ENGINEER: "info",
+  INCIDENT_COMMANDER: "warning",
+  ADMIN: "success",
+} as const;
 
 export const ProfileSettings = () => {
   const { data: session, isPending, isError, isFetching, refetch } = useAuthSession();
@@ -62,12 +70,18 @@ export const ProfileSettings = () => {
       <section className="mt-8 space-y-6">
         <ProfileForms session={session} />
 
-        <section className="border-b border-border pb-6">
+        <section className="flex flex-col border-b border-border pb-6">
           <label htmlFor="email" className="text-sm font-medium text-foreground">
             Email address
           </label>
 
-          <Input id="email" value={user.email} readOnly disabled className="mt-2 opacity-60" />
+          <Input
+            id="email"
+            value={user.email}
+            readOnly
+            disabled
+            className="mt-2 opacity-60 w-full md:w-9/12 max-w-130"
+          />
 
           <p className="mt-2 text-xs text-muted-foreground">Email address cannot be changed.</p>
         </section>
@@ -76,9 +90,9 @@ export const ProfileSettings = () => {
           <p className="text-sm font-medium text-foreground">Workspace role</p>
 
           <div className="mt-2">
-            <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary-bright">
+            <Badge variant={membership ? WORKSPACE_ROLE_VARIANTS[membership.role] : "neutral"}>
               {membership ? WORKSPACE_ROLE_LABELS[membership.role] : "No workspace role"}
-            </span>
+            </Badge>
           </div>
 
           <p className="mt-1 text-xs text-muted-foreground">

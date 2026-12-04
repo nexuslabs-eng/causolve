@@ -78,7 +78,11 @@ export const GeneralSettingsForm = ({ settings, canEdit }: Props) => {
       )}
 
       <form noValidate onSubmit={handleSubmit} className="mt-6 min-w-0 space-y-6">
-        <Field name="name" invalid={isEditing && Boolean(errors.name)}>
+        <Field
+          name="name"
+          invalid={isEditing && Boolean(errors.name)}
+          className="w-full md:w-9/12 max-w-130"
+        >
           <FieldLabel>Workspace name</FieldLabel>
 
           <Input autoComplete="organization" disabled={controlsDisabled} {...register("name")} />
@@ -88,7 +92,11 @@ export const GeneralSettingsForm = ({ settings, canEdit }: Props) => {
           )}
         </Field>
 
-        <Field name="slug" invalid={isEditing && Boolean(errors.slug || slugAvailabilityError)}>
+        <Field
+          name="slug"
+          invalid={isEditing && Boolean(errors.slug || slugAvailabilityError)}
+          className="w-full md:w-9/12 max-w-130"
+        >
           <FieldLabel>Workspace URL</FieldLabel>
 
           <div className="relative">
@@ -141,7 +149,7 @@ export const GeneralSettingsForm = ({ settings, canEdit }: Props) => {
                 onValueChange={(value) => field.onChange(value ?? undefined)}
               >
                 <SelectTrigger
-                  className="w-full"
+                  className="w-full md:w-9/12 max-w-130"
                   aria-invalid={isEditing && Boolean(errors.teamSize)}
                 >
                   <SelectValue placeholder="Select team size" />

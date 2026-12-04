@@ -18,7 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError } from "@/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -36,6 +36,8 @@ import { SettingsLoadError } from "@/features/workspace/components/SettingsLoadE
 import { ROLE_LABELS } from "@/features/workspace/lib/invite-members";
 import { isApiClientError } from "@/lib/api/api-client-error";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Badge } from "../ui/badge";
+import { WORKSPACE_ROLE_VARIANTS } from "@/features/workspace/pages/personal-settings/ProfileSettings";
 
 type TeamMembersFormValues = {
   membershipId: string;
@@ -90,6 +92,8 @@ const TeamMembersDialog = ({
       (member) => !currentMembershipIds.has(member.membershipId),
     );
   }, [currentMembershipIds, workspaceMembersQuery.data?.items]);
+
+  const selectedMember = availableMembers.find((member) => member.membershipId === membershipId);
 
   useEffect(() => {
     if (open) {
@@ -186,7 +190,7 @@ const TeamMembersDialog = ({
               />
             )}
 
-            <div className="mt-6 space-y-6">
+            <div className="mt-8 space-y-6">
               <section>
                 <div className="flex items-center gap-2">
                   <Users className="size-4 text-primary" />
@@ -204,7 +208,7 @@ const TeamMembersDialog = ({
                 )}
 
                 {!loadingMembers && !loadingFailed && currentMembers.length === 0 && (
-                  <p className="mt-4 text-sm text-muted-foreground">
+                  <p className="mt-4 text-sm italic text-muted-foreground">
                     No members have been added to this team yet.
                   </p>
                 )}
@@ -214,14 +218,18 @@ const TeamMembersDialog = ({
                     {currentMembers.map((member) => (
                       <div
                         key={member.membershipId}
-                        className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+                        className="flex justify-between items-start gap-3 px-4 py-4"
                       >
-                        <div className="min-w-0">
+                        <div className="min-w-0 space-y-1">
                           <p className="truncate text-sm font-medium">{member.fullName}</p>
                           <p className="truncate text-sm text-muted-foreground">{member.email}</p>
-                          <p className="mt-1 text-xs text-muted-foreground">
+
+                          <Badge
+                            variant={WORKSPACE_ROLE_VARIANTS[member.role]}
+                            className="w-fit h-fit text-xs"
+                          >
                             {ROLE_LABELS[member.role]}
-                          </p>
+                          </Badge>
                         </div>
 
                         <Tooltip>
@@ -230,6 +238,7 @@ const TeamMembersDialog = ({
                               type="button"
                               size="icon"
                               variant="ghost"
+                              className="self-start"
                               aria-label={`Remove ${member.fullName}`}
                               disabled={removingMembershipId === member.membershipId}
                               onClick={() => handleRemoveMember(member)}
@@ -261,12 +270,13 @@ const TeamMembersDialog = ({
                   onSubmit={form.handleSubmit(handleAddMember)}
                 >
                   <Field name="membershipId" invalid={Boolean(form.formState.errors.membershipId)}>
-                    <FieldLabel>Workspace member</FieldLabel>
-
-                    <div className="flex items-end gap-2">
+                    <div className=" @container flex items-end gap-2">
                       <div className="min-w-0 flex-1">
                         <Select
-                          value={membershipId || null}
+                          value={
+                            availableMembers.find((member) => member.membershipId === membershipId)
+                              ?.membershipId ?? null
+                          }
                           onValueChange={(value) => {
                             form.setValue("membershipId", value ?? "", {
                               shouldDirty: true,
@@ -279,8 +289,10 @@ const TeamMembersDialog = ({
                             addMemberMutation.isPending
                           }
                         >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a member" />
+                          <SelectTrigger className="w-full h-9!">
+                            <SelectValue placeholder="Select a member">
+                              {selectedMember?.fullName}
+                            </SelectValue>
                           </SelectTrigger>
 
                           <SelectContent>
@@ -299,7 +311,7 @@ const TeamMembersDialog = ({
                             type="submit"
                             variant="brand"
                             aria-label="Add member"
-                            className="shrink-0 px-3 sm:px-4"
+                            className="shrink-0 px-3 @[450px]:px-4 h-9!"
                             disabled={
                               !form.formState.isValid ||
                               addMemberMutation.isPending ||
@@ -311,7 +323,7 @@ const TeamMembersDialog = ({
                             ) : (
                               <Plus />
                             )}
-                            <span className="hidden sm:inline">
+                            <span className="hidden @[450px]:inline">
                               {addMemberMutation.isPending ? "Adding..." : "Add member"}
                             </span>
                           </Button>
@@ -326,7 +338,7 @@ const TeamMembersDialog = ({
                   </Field>
 
                   {availableMembers.length === 0 && !loadingMembers && !loadingFailed && (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm italic text-muted-foreground">
                       All workspace members are already part of this team.
                     </p>
                   )}

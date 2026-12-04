@@ -8,6 +8,7 @@ import {
   ScanSearch,
   Settings,
   Siren,
+  SlidersHorizontal,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -137,9 +138,11 @@ export const Navigation = ({
     ...item,
     active: item.to === "/workspace" && pathname === "/workspace",
   }));
+
   return (
     <nav className="space-y-7" aria-label="Workspace navigation">
       <NavigationSection items={items} collapsed={collapsed} onNavigate={onNavigate} />
+
       <NavigationSection
         label="Operations"
         items={operationsItems}
@@ -164,10 +167,16 @@ export const SettingsLink = ({
       label="Administration"
       items={[
         {
-          label: "Settings",
+          label: "Personal settings",
           icon: Settings,
           to: "/settings/profile",
-          active: location.pathname === "/settings" || location.pathname.startsWith("/settings/"),
+          active: location.pathname.startsWith("/settings/"),
+        },
+        {
+          label: "Workspace settings",
+          icon: SlidersHorizontal,
+          to: "/workspace/settings/general",
+          active: location.pathname.startsWith("/workspace/settings"),
         },
       ]}
       collapsed={collapsed}

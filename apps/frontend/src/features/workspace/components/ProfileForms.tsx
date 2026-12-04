@@ -75,7 +75,7 @@ export const ProfileForms = ({ session }: { session: AuthenticatedSession }) => 
         </label>
 
         <form className="mt-2 flex gap-2" onSubmit={fullNameForm.handleSubmit(submitFullName)}>
-          <div className="flex min-w-0 flex-col gap-3 @[480px]:flex-row">
+          <div className="flex w-full md:w-9/12 max-w-[520px] gap-3">
             <Input
               id="fullName"
               autoComplete="name"
@@ -115,7 +115,7 @@ export const ProfileForms = ({ session }: { session: AuthenticatedSession }) => 
         </label>
 
         <form className="mt-2 flex gap-2" onSubmit={jobRoleForm.handleSubmit(submitJobRole)}>
-          <div className="flex min-w-0 flex-col gap-3 @[480px]:flex-row">
+          <div className="flex w-full md:w-9/12 max-w-[520px] gap-3">
             <Controller
               control={jobRoleForm.control}
               name="jobRole"
@@ -132,7 +132,7 @@ export const ProfileForms = ({ session }: { session: AuthenticatedSession }) => 
                     aria-describedby={
                       jobRoleForm.formState.errors.jobRole ? "jobRole-error" : undefined
                     }
-                    className="h-9!"
+                    className="h-9! min-w-0 flex-1"
                   >
                     <SelectValue placeholder="Select your professional role">
                       {JOB_ROLES.find((role) => role.value === field.value)?.label ??

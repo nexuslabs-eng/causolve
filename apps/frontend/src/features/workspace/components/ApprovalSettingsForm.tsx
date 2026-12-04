@@ -127,7 +127,10 @@ export const ApprovalSettingsForm = ({ settings, canEdit, onSave }: Props) => {
         </span>
       </label>
 
-      <Field invalid={Boolean(errors.minimumRequiredApprovals)}>
+      <Field
+        invalid={Boolean(errors.minimumRequiredApprovals)}
+        className="w-full md:w-9/12 max-w-[520px]"
+      >
         <FieldLabel>Minimum required approvals</FieldLabel>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Set how many authorized reviewers must approve a high-impact action.
@@ -153,7 +156,10 @@ export const ApprovalSettingsForm = ({ settings, canEdit, onSave }: Props) => {
         <FieldError>{errors.minimumRequiredApprovals?.message}</FieldError>
       </Field>
 
-      <Field invalid={Boolean(errors.approvalTimeoutHours)}>
+      <Field
+        invalid={Boolean(errors.approvalTimeoutHours)}
+        className="w-full md:w-9/12 max-w-[520px]"
+      >
         <FieldLabel>Approval timeout</FieldLabel>
         {settings ? (
           <Input

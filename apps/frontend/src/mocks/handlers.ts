@@ -30,6 +30,18 @@ import {
 } from "@/mocks/endpoints/workspace-settings";
 import { createTeam, deleteTeam, listTeams, updateTeam } from "@/mocks/endpoints/teams";
 import {
+  addTeamMember,
+  listTeamMembers,
+  listWorkspaceMembers,
+  removeTeamMember,
+} from "@/mocks/endpoints/team-members";
+import {
+  createInvitation,
+  listInvitations,
+  resendInvitation,
+  revokeInvitation,
+} from "@/mocks/endpoints/invitations";
+import {
   getAiEvidenceSettings,
   getApprovalSettings,
   getAuditSettings,
@@ -76,5 +88,13 @@ export const handlers = [
   createTeam,
   updateTeam,
   deleteTeam,
+  listWorkspaceMembers,
+  listTeamMembers,
+  addTeamMember,
+  removeTeamMember,
+  listInvitations,
+  createInvitation,
+  resendInvitation,
+  revokeInvitation,
   incident,
 ];
