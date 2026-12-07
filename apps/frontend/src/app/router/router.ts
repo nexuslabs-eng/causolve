@@ -1,9 +1,5 @@
 import { lazy } from "react";
-import {
-  createBrowserRouter,
-  // redirect
-} from "react-router-dom";
-import App from "@/app/App";
+import { createBrowserRouter } from "react-router-dom";
 import { AppLoading } from "@/components/loading/AppLoading";
 import RouteErrorBoundary from "@/features/errors/pages/RouteErrorBoundary";
 import { publicAuthRoutes, protectedOnboardingRoutes } from "@/app/router/auth";
@@ -16,7 +12,10 @@ export const router = createBrowserRouter([
     id: "root",
     HydrateFallback: AppLoading,
     ErrorBoundary: RouteErrorBoundary,
-    Component: App,
+    lazy: async () => {
+      const module = await import("@/app/App");
+      return { Component: module.default };
+    },
     children: [
       {
         Component: PublicRoute,

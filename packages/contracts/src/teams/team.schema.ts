@@ -6,6 +6,7 @@ export const TeamSchema = z.object({
   id: IdSchema,
   organizationId: IdSchema,
   name: z.string(),
+  memberCount: z.number().int().nonnegative(),
   createdAt: DateTimeSchema,
   updatedAt: DateTimeSchema,
 });

@@ -160,6 +160,18 @@ const TeamsTable = ({
       ),
     },
     {
+      id: "members",
+      header: "Members",
+      cell: ({ row }) => (
+        <>
+          <span aria-hidden="true">{row.original.memberCount} members</span>
+          <span className="sr-only">
+            There are currently {row.original.memberCount} members in {row.original.name} team.
+          </span>
+        </>
+      ),
+    },
+    {
       id: "actions",
       header: "Actions",
       cell: ({ row }) => (
@@ -201,6 +213,7 @@ const TeamsTable = ({
       ),
     },
   ];
+
   const table = useTable({
     key: "workspace-teams",
     features,
