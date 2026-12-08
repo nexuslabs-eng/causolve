@@ -32,6 +32,10 @@ export const useAddTeamMember = () => {
       void queryClient.invalidateQueries({
         queryKey: teamMembersQueryKey(variables.organizationId, variables.teamId),
       });
+
+      void queryClient.invalidateQueries({
+        queryKey: ["workspace", "teams", variables.organizationId],
+      });
     },
   });
 };
@@ -57,6 +61,10 @@ export const useRemoveTeamMember = () => {
 
       void queryClient.invalidateQueries({
         queryKey: workspaceMembersQueryKey(variables.organizationId),
+      });
+
+      void queryClient.invalidateQueries({
+        queryKey: ["workspace", "teams", variables.organizationId],
       });
     },
   });

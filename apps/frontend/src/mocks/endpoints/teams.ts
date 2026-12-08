@@ -12,11 +12,50 @@ import { apiError } from "@/mocks/utils";
 import { getAuthSession } from "@/mocks/auth-state";
 
 const STORAGE_KEY = "causolve_mock_teams";
+const TEAM_MEMBERS_STORAGE_KEY = "causolve_mock_team_members";
+
+type TeamMembershipRecord = {
+  organizationId: string;
+  teamId: string;
+  membershipIds: string[];
+};
 
 const createId = () =>
   typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
     : "00000000-0000-4000-8000-000000000000";
+
+const readTeamMembershipRecords = (): TeamMembershipRecord[] => {
+  try {
+    const raw = globalThis.localStorage?.getItem(TEAM_MEMBERS_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed.filter(
+      (record): record is TeamMembershipRecord =>
+        typeof record === "object" &&
+        record !== null &&
+        typeof record.organizationId === "string" &&
+        typeof record.teamId === "string" &&
+        Array.isArray(record.membershipIds) &&
+        record.membershipIds.every((id: unknown) => typeof id === "string"),
+    );
+  } catch {
+    return [];
+  }
+};
+
+const withMemberCount = (team: Team): Team => {
+  const record = readTeamMembershipRecords().find(
+    (item) => item.organizationId === team.organizationId && item.teamId === team.id,
+  );
+
+  return {
+    ...team,
+    memberCount: record?.membershipIds.length ?? 0,
+  };
+};
 
 const requireWorkspace = (organizationId: string, adminOnly = false) => {
   const session = getAuthSession();
@@ -47,10 +86,15 @@ const readTeams = (organizationId: string): Team[] => {
     const raw = globalThis.localStorage?.getItem(STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (team): team is Team =>
-        TeamSchema.safeParse(team).success && team.organizationId === organizationId,
-    );
+    return parsed.flatMap((team) => {
+      const result = TeamSchema.safeParse(team);
+
+      if (!result.success || result.data.organizationId !== organizationId) {
+        return [];
+      }
+
+      return [withMemberCount(result.data)];
+    });
   } catch {
     return [];
   }
@@ -69,7 +113,7 @@ const readTeamsForAllOrganizations = (): Team[] => {
     return Array.isArray(parsed)
       ? parsed.flatMap((team) => {
           const result = TeamSchema.safeParse(team);
-          return result.success ? [result.data] : [];
+          return result.success ? [withMemberCount(result.data)] : [];
         })
       : [];
   } catch {
@@ -124,11 +168,13 @@ export const createTeam = http.post(
       id: createId(),
       organizationId,
       name: result.data.name,
+      memberCount: 0,
       createdAt: now,
       updatedAt: now,
     });
-    writeTeams(organizationId, [...teams, team]);
-    return HttpResponse.json(team, { status: 201 });
+    const populatedTeam = withMemberCount(team);
+    writeTeams(organizationId, [...teams, populatedTeam]);
+    return HttpResponse.json(populatedTeam, { status: 201 });
   },
 );
 
@@ -145,7 +191,9 @@ export const updateTeam = http.patch(
     const teams = readTeams(organizationId);
     const index = teams.findIndex((team) => team.id === teamId);
     if (index < 0)
-      return HttpResponse.json(apiError("TEAM_NOT_FOUND", "Team not found."), { status: 404 });
+      return HttpResponse.json(apiError("TEAM_NOT_FOUND", "Team not found."), {
+        status: 404,
+      });
     if (
       teams.some(
         (team) => team.id !== teamId && team.name.toLowerCase() === result.data.name.toLowerCase(),
@@ -155,11 +203,13 @@ export const updateTeam = http.patch(
         apiError("TEAM_NAME_TAKEN", "A team with this name already exists."),
         { status: 409 },
       );
-    const updated = TeamSchema.parse({
-      ...teams[index],
-      name: result.data.name,
-      updatedAt: new Date().toISOString(),
-    });
+    const updated = withMemberCount(
+      TeamSchema.parse({
+        ...teams[index],
+        name: result.data.name,
+        updatedAt: new Date().toISOString(),
+      }),
+    );
     teams[index] = updated;
     writeTeams(organizationId, teams);
     return HttpResponse.json(updated);
@@ -175,7 +225,9 @@ export const deleteTeam = http.delete(
     if (authenticationError) return authenticationError;
     const teams = readTeams(organizationId);
     if (!teams.some((team) => team.id === teamId))
-      return HttpResponse.json(apiError("TEAM_NOT_FOUND", "Team not found."), { status: 404 });
+      return HttpResponse.json(apiError("TEAM_NOT_FOUND", "Team not found."), {
+        status: 404,
+      });
     writeTeams(
       organizationId,
       teams.filter((team) => team.id !== teamId),
