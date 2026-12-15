@@ -36,6 +36,7 @@ export const AuthenticatedAuthSessionSchema = z.object({
     .nullable(),
   membership: z
     .object({
+      membershipId: IdSchema,
       role: RoleSchema,
       jobRole: JobRoleSchema.nullable().default(null),
     })

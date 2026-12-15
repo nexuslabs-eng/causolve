@@ -1,23 +1,63 @@
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ShieldCheck, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { AddAdministratorDialog } from "@/components/dialog/add-administrator-dialog";
 import { DeleteAccountDialog } from "@/components/dialog/delete-account-dialog";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
-import { useDeleteAccount } from "@/features/auth/hooks/use-delete-account";
+import { useCreateAdministratorAssignment } from "@/features/auth/hooks/use-administrator-assignment";
+import {
+  useAccountDeletionEligibility,
+  useDeleteAccount,
+} from "@/features/auth/hooks/use-delete-account";
+import { useAccountOwnershipStore } from "@/features/auth/stores/account-ownership-store";
 import { PasswordForm } from "@/features/workspace/components/PasswordForm";
+import { workspaceMembersQueryOptions } from "@/features/workspace/queries/team-members-query";
 
 export const SecuritySettings = () => {
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-
   const { data: session } = useAuthSession();
-  const deleteAccount = useDeleteAccount();
+
+  const deleteDialogOpen = useAccountOwnershipStore((state) => state.deleteDialogOpen);
+  const administratorDialogOpen = useAccountOwnershipStore(
+    (state) => state.administratorDialogOpen,
+  );
+  const openDeleteDialog = useAccountOwnershipStore((state) => state.openDeleteDialog);
+  const closeDeleteDialog = useAccountOwnershipStore((state) => state.closeDeleteDialog);
+  const openAdministratorDialog = useAccountOwnershipStore(
+    (state) => state.openAdministratorDialog,
+  );
+  const closeAdministratorDialog = useAccountOwnershipStore(
+    (state) => state.closeAdministratorDialog,
+  );
+
+  const {
+    data: eligibility,
+    error: eligibilityError,
+    isLoading: eligibilityLoading,
+    refetch: refetchEligibility,
+  } = useAccountDeletionEligibility();
+
+  const assignmentMutation = useCreateAdministratorAssignment();
+  const deleteAccountMutation = useDeleteAccount();
 
   const user = session?.authenticated ? session.user : undefined;
 
-  const openDeleteDialog = () => {
-    deleteAccount.reset();
-    setDeleteDialogOpen(true);
+  const organizationId = session?.authenticated
+    ? (session.activeWorkspace?.organizationId ?? "")
+    : "";
+
+  const membersQuery = useQuery(workspaceMembersQueryOptions(organizationId));
+
+  const openAdministratorAssignment = () => {
+    assignmentMutation.reset();
+    openAdministratorDialog();
+  };
+
+  const submitAdministratorAssignment = async (
+    input: Parameters<typeof assignmentMutation.mutateAsync>[0],
+  ) => {
+    await assignmentMutation.mutateAsync(input);
+    closeAdministratorDialog();
   };
 
   return (
@@ -32,7 +72,7 @@ export const SecuritySettings = () => {
 
       <section className="mt-8 border-b border-border pb-6">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+          <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
 
           <div>
             <h2 className="font-medium text-foreground">Email verification</h2>
@@ -40,7 +80,7 @@ export const SecuritySettings = () => {
             <p className="mt-1 text-sm text-muted-foreground">{user?.email}</p>
 
             <div className="mt-3 flex items-center gap-2 text-sm">
-              <CheckCircle2 className="size-4 text-emerald-500" aria-hidden="true" />
+              <CheckCircle2 aria-hidden="true" className="size-4 text-emerald-500" />
 
               <span className="text-emerald-500">
                 {user?.emailVerified ? "Verified" : "Not verified"}
@@ -62,44 +102,70 @@ export const SecuritySettings = () => {
         <PasswordForm />
       </section>
 
-      {import.meta.env.DEV && (
-        <section className="flex flex-col @[580px]/security:flex-row justify-between @[580px]/security:items-center @[580px]/security:gap-5 mt-8 rounded-lg border border-destructive/30 bg-destructive/5 p-5">
-          <div className="flex items-start gap-3">
-            <Trash2 className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
+      <section className="mt-8 flex flex-col justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-5 @[580px]/security:flex-row @[580px]/security:items-center">
+        <div className="flex items-start gap-3">
+          <Trash2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-destructive" />
 
-            <div className="min-w-0 flex-1">
-              <h2 className="font-medium text-foreground">Delete account</h2>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-medium text-foreground">Delete account</h2>
 
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Permanently delete your account and its associated data.
-              </p>
-            </div>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              Permanently delete your account and its associated data.
+            </p>
           </div>
+        </div>
 
-          <Button
-            type="button"
-            variant="destructive"
-            className="mt-4 w-fit"
-            disabled={!user?.email}
-            onClick={openDeleteDialog}
-          >
-            <Trash2 aria-hidden="true" />
-            Delete account
-          </Button>
-        </section>
-      )}
+        <Button
+          type="button"
+          variant="destructive"
+          className="mt-4 w-fit @[580px]/security:mt-0"
+          disabled={!user}
+          onClick={openDeleteDialog}
+        >
+          <Trash2 aria-hidden="true" />
+          Delete account
+        </Button>
+      </section>
 
       <DeleteAccountDialog
         open={deleteDialogOpen}
-        loading={deleteAccount.isPending}
-        error={deleteAccount.error}
-        onOpenChange={setDeleteDialogOpen}
-        onDismissError={() => deleteAccount.reset()}
-        onConfirm={() => {
-          if (user?.email) {
-            deleteAccount.mutate(user.email);
+        eligibility={eligibility}
+        loading={eligibilityLoading}
+        deleting={deleteAccountMutation.isPending}
+        error={eligibilityError}
+        deletionError={deleteAccountMutation.error}
+        onOpenChange={(open) => {
+          if (open) {
+            openDeleteDialog();
+          } else {
+            closeDeleteDialog();
           }
         }}
+        onRetry={() => {
+          void refetchEligibility();
+        }}
+        onAddAdministrator={openAdministratorAssignment}
+        onDelete={() => deleteAccountMutation.mutate()}
+      />
+
+      <AddAdministratorDialog
+        open={administratorDialogOpen}
+        members={membersQuery.data?.items ?? []}
+        loadingMembers={membersQuery.isPending}
+        membersError={membersQuery.error}
+        assigning={assignmentMutation.isPending}
+        assignmentError={assignmentMutation.error}
+        onOpenChange={(open) => {
+          if (open) {
+            openAdministratorDialog();
+          } else {
+            closeAdministratorDialog();
+          }
+        }}
+        onRetryMembers={() => {
+          void membersQuery.refetch();
+        }}
+        onSubmit={submitAdministratorAssignment}
       />
     </div>
   );

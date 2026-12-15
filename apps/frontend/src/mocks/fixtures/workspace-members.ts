@@ -6,7 +6,7 @@ export const MOCK_WORKSPACE_MEMBERS: WorkspaceMember[] = [
     userId: "19191919-1919-4919-8919-191919191919",
     fullName: "Samuel Oso",
     email: "samuel.oso@example.com",
-    role: "ADMIN",
+    role: "INCIDENT_COMMANDER",
     jobRole: "SITE_RELIABILITY_ENGINEER",
     joinedAt: "2026-01-12T09:00:00.000Z",
   },

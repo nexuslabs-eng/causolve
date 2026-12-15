@@ -188,9 +188,9 @@ const PrivacyPolicyContent = () => (
 
       <ul>
         <li>
-          <strong>Organization administrators:</strong> An administrator must transfer the
-          administrator role to another eligible member before leaving the organization. Removal
-          from the workspace takes effect after the transfer is completed.
+          <strong>Organization administrators:</strong> An administrator must add another eligible
+          administrator before leaving the organization. Removal from the workspace takes effect
+          after another administrator is active.
         </li>
 
         <li>

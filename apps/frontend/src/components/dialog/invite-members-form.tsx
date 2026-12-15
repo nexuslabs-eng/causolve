@@ -217,10 +217,6 @@ export const InviteMembersForm = ({ onSend, onSent, onCancel, sending }: Invitat
         Add another
       </Button>
 
-      {!onSend && (
-        <p className="text-sm text-muted-foreground">Invitation sending will be available soon.</p>
-      )}
-
       <div className="flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-end">
         <Button type="button" variant="subtle" disabled={sending} onClick={handleCancel}>
           Cancel
