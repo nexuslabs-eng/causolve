@@ -39,6 +39,7 @@ interface AddAdministratorDialogProps {
   onOpenChange: (open: boolean) => void;
   onRetryMembers: () => void;
   onSubmit: (input: CreateAdministratorAssignmentRequest) => Promise<void>;
+  onInviteNewMember: () => void;
 }
 
 type AddAdministratorFormValues = {
@@ -59,6 +60,7 @@ export const AddAdministratorDialog = ({
   onOpenChange,
   onRetryMembers,
   onSubmit,
+  onInviteNewMember,
 }: AddAdministratorDialogProps) => {
   const form = useForm<AddAdministratorFormValues>({
     resolver: zodResolver(AddAdministratorFormSchema),
@@ -124,7 +126,7 @@ export const AddAdministratorDialog = ({
             <DialogTitle>Add administrator</DialogTitle>
 
             <DialogDescription>
-              Grant administrator access to an existing workspace member.
+              Grant administrator access to an existing workspace member or invite someone new.
             </DialogDescription>
 
             {loadingMembers && (
@@ -154,6 +156,16 @@ export const AddAdministratorDialog = ({
 
             {!loadingMembers && !membersError && (
               <div className="mt-5 space-y-5">
+                <div className="flex gap-2" role="group" aria-label="Administrator access method">
+                  <Button type="button" variant="brand" disabled>
+                    Existing member
+                  </Button>
+
+                  <Button type="button" variant="subtle" onClick={onInviteNewMember}>
+                    New member
+                  </Button>
+                </div>
+
                 <label className="flex flex-col gap-2 text-sm font-medium text-foreground">
                   Existing member
                   <Select

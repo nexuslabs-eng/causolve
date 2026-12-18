@@ -12,13 +12,19 @@ import { useQuery } from "@tanstack/react-query";
 
 const MembersSettings = () => {
   const [adminDialogOpen, setAdminDialogOpen] = useState(false);
+  const [administratorInviteMode, setAdministratorInviteMode] = useState(false);
+
   const { data: session } = useAuthSession();
   const assignmentMutation = useCreateAdministratorAssignment();
+
   const organizationId = session?.authenticated
     ? (session.activeWorkspace?.organizationId ?? "")
     : "";
+
   const membersQuery = useQuery(workspaceMembersQueryOptions(organizationId));
+
   const isAdmin = session?.authenticated && session.membership?.role === "ADMIN";
+
   const {
     invitationsQuery,
     page,
@@ -35,9 +41,24 @@ const MembersSettings = () => {
     activeInvitationAction,
   } = useMembersSettings();
 
+  const openNewAdministratorInvitation = () => {
+    setAdminDialogOpen(false);
+    setAdministratorInviteMode(true);
+
+    window.setTimeout(() => setInviteDialogOpen(true), 0);
+  };
+
+  const handleInviteDialogChange = (open: boolean) => {
+    setInviteDialogOpen(open);
+
+    if (!open) {
+      setAdministratorInviteMode(false);
+    }
+  };
+
   return (
     <div className="@container min-w-0">
-      <header className="flex flex-col min-w-0 gap-4 border-b pb-5 justify-between rounded-lg @[680px]:flex-row @[680px]:items-center">
+      <header className="flex flex-col min-w-0 gap-6 border-b pb-5 justify-between rounded-lg @[680px]:flex-row @[680px]:items-start">
         <div className="min-w-0 flex-1">
           <h1 className="mt-2 text-2xl font-semibold text-foreground">Members & roles</h1>
 
@@ -47,7 +68,14 @@ const MembersSettings = () => {
         </div>
 
         <div className="flex shrink-0 flex-wrap gap-2">
-          <Button type="button" variant="brand" onClick={openInviteDialog}>
+          <Button
+            type="button"
+            variant="brand"
+            onClick={() => {
+              setAdministratorInviteMode(false);
+              openInviteDialog();
+            }}
+          >
             <UserPlus />
             Invite members
           </Button>
@@ -78,10 +106,12 @@ const MembersSettings = () => {
 
       <InviteMembersDialog
         open={inviteDialogOpen}
-        onOpenChange={setInviteDialogOpen}
+        onOpenChange={handleInviteDialogChange}
         onSend={sendInvitations}
         sending={sending}
         workspaceName={workspaceName}
+        initialRole={administratorInviteMode ? "ADMIN" : undefined}
+        roleLocked={administratorInviteMode}
       />
 
       <AddAdministratorDialog
@@ -93,6 +123,7 @@ const MembersSettings = () => {
         assignmentError={assignmentMutation.error}
         onOpenChange={setAdminDialogOpen}
         onRetryMembers={() => void membersQuery.refetch()}
+        onInviteNewMember={openNewAdministratorInvitation}
         onSubmit={async (input) => {
           await assignmentMutation.mutateAsync(input);
           setAdminDialogOpen(false);

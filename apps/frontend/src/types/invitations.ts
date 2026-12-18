@@ -1,4 +1,5 @@
 import type { CreateInvitationRequest } from "contracts/invitations/create-invitation.schema";
+import type { Role } from "contracts/common/enums";
 
 export interface InviteMembersDialogProps {
   open: boolean;
@@ -6,6 +7,8 @@ export interface InviteMembersDialogProps {
   onSend?: (invitations: CreateInvitationRequest[]) => void | Promise<void>;
   sending?: boolean;
   workspaceName?: string;
+  initialRole?: Role;
+  roleLocked?: boolean;
 }
 
 export interface SendInvitationsVariables {
@@ -18,6 +21,8 @@ export interface InvitationFormProps {
   onSent: (count: number) => void;
   onCancel: () => void;
   sending: boolean;
+  initialRole?: Role;
+  roleLocked?: boolean;
 }
 
 export type InviteMembersFormValues = {

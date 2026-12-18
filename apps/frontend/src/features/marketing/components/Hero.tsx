@@ -59,14 +59,22 @@ const Hero = () => {
               Request Access
               <ArrowRight className="h-4 w-4" />
             </Button>
+
             <Button
               variant="ghost"
               size="lg"
-              className="w-full sm:w-auto justify-center gap-2 items-center"
-              onClick={() => navigate("/#how-it-works")}
+              className="w-full items-center justify-center gap-2 sm:w-auto"
+              render={
+                <a
+                  href="/docs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Read Causolve documentation"
+                />
+              }
             >
               <BookText className="h-4 w-4" />
-              See how it works
+              Read Documentation
             </Button>
           </div>
         </div>
