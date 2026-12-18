@@ -129,6 +129,21 @@ const MembersSettings = () => {
           setAdminDialogOpen(false);
         }}
       />
+
+      <AddAdministratorDialog
+        open={adminDialogOpen}
+        members={membersQuery.data?.items ?? []}
+        loadingMembers={membersQuery.isPending}
+        membersError={membersQuery.error}
+        assigning={assignmentMutation.isPending}
+        assignmentError={assignmentMutation.error}
+        onOpenChange={setAdminDialogOpen}
+        onRetryMembers={() => void membersQuery.refetch()}
+        onSubmit={async (input) => {
+          await assignmentMutation.mutateAsync(input);
+          setAdminDialogOpen(false);
+        }}
+      />
     </div>
   );
 };
