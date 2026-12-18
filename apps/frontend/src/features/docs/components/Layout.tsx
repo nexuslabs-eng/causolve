@@ -47,7 +47,7 @@ export const Layout = () => {
         </div>
       )}
 
-      <div className="mx-auto grid max-w-7xl md:grid-cols-[220px_minmax(0,720px)] md:gap-12 md:px-8">
+      <div className="mx-auto grid w-full max-w-7xl md:grid-cols-[220px_minmax(0,1fr)] md:gap-12 md:px-8">
         <aside className="hidden border-r border-border py-10 pr-6 md:block">
           <Sidebar />
         </aside>
