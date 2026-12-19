@@ -140,13 +140,7 @@ export const SecuritySettings = () => {
           </div>
         </div>
 
-        <Button
-          type="button"
-          variant="destructive"
-          className="mt-4 w-fit @[580px]/security:mt-0"
-          disabled={!user}
-          onClick={openDeleteDialog}
-        >
+        <Button type="button" variant="destructive" onClick={openDeleteDialog}>
           <Trash2 aria-hidden="true" />
           Delete account
         </Button>
