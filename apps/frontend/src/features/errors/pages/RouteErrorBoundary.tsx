@@ -16,7 +16,7 @@ const RouteErrorBoundary = () => {
         className="grid-backdrop pointer-events-none absolute inset-0 opacity-40"
       />
 
-      <section className="relative w-full max-w-lg text-center">
+      <section className="@container relative w-full max-w-lg text-center">
         <ResolutionNode className="mx-auto h-12 text-primary-bright" />
 
         <div className="mx-auto mt-8 flex size-11 items-center justify-center rounded-md border border-destructive/20 bg-destructive/5 text-destructive">
@@ -35,7 +35,7 @@ const RouteErrorBoundary = () => {
           The requested operation could not be completed. Reload the application or return home.
         </p>
 
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <div className="mt-8 flex flex-col justify-center gap-3 @[460px]:flex-row">
           <Button type="button" variant="subtle" onClick={() => window.location.reload()}>
             <RefreshCw aria-hidden="true" />
             Try again

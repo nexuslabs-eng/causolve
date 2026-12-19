@@ -21,9 +21,12 @@ export const GROUPS: Group[] = [
   {
     title: "Resources",
     links: [
-      { name: "Documentation", url: "#top", target_blank: false },
-      { name: "Architecture", url: "#top", target_blank: false },
-      { name: "Guides", url: "#top", target_blank: false },
+      { name: "Documentation", url: "/docs", target_blank: true },
+      {
+        name: "Getting started",
+        url: "/docs/getting-started",
+        target_blank: true,
+      },
     ],
   },
   {
@@ -31,7 +34,11 @@ export const GROUPS: Group[] = [
     links: [
       { name: "About", url: "#top", target_blank: false },
       { name: "Contact", url: "#top", target_blank: false },
-      { name: "GitHub", url: "https://github.com/nexuslabs-eng/resolve-os", target_blank: true },
+      {
+        name: "GitHub",
+        url: "https://github.com/nexuslabs-eng/causolve",
+        target_blank: true,
+      },
     ],
   },
   {

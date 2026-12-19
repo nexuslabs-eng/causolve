@@ -13,9 +13,17 @@ import {
 import { useAccountOwnershipStore } from "@/features/auth/stores/account-ownership-store";
 import { PasswordForm } from "@/features/workspace/components/PasswordForm";
 import { workspaceMembersQueryOptions } from "@/features/workspace/queries/team-members-query";
+import { useState } from "react";
+import { useMembersSettings } from "@/features/workspace/hooks/use-members-settings";
+import InviteMembersDialog from "@/components/dialog/invite-members";
 
 export const SecuritySettings = () => {
   const { data: session } = useAuthSession();
+
+  const [administratorInviteMode, setAdministratorInviteMode] = useState(false);
+
+  const { inviteDialogOpen, setInviteDialogOpen, workspaceName, sendInvitations, sending } =
+    useMembersSettings();
 
   const deleteDialogOpen = useAccountOwnershipStore((state) => state.deleteDialogOpen);
   const administratorDialogOpen = useAccountOwnershipStore(
@@ -58,6 +66,23 @@ export const SecuritySettings = () => {
   ) => {
     await assignmentMutation.mutateAsync(input);
     closeAdministratorDialog();
+  };
+
+  const openNewAdministratorInvitation = () => {
+    closeAdministratorDialog();
+    setAdministratorInviteMode(true);
+
+    window.setTimeout(() => {
+      setInviteDialogOpen(true);
+    }, 0);
+  };
+
+  const handleInviteDialogChange = (open: boolean) => {
+    setInviteDialogOpen(open);
+
+    if (!open) {
+      setAdministratorInviteMode(false);
+    }
   };
 
   return (
@@ -115,13 +140,7 @@ export const SecuritySettings = () => {
           </div>
         </div>
 
-        <Button
-          type="button"
-          variant="destructive"
-          className="mt-4 w-fit @[580px]/security:mt-0"
-          disabled={!user}
-          onClick={openDeleteDialog}
-        >
+        <Button type="button" variant="destructive" onClick={openDeleteDialog}>
           <Trash2 aria-hidden="true" />
           Delete account
         </Button>
@@ -166,6 +185,17 @@ export const SecuritySettings = () => {
           void membersQuery.refetch();
         }}
         onSubmit={submitAdministratorAssignment}
+        onInviteNewMember={openNewAdministratorInvitation}
+      />
+
+      <InviteMembersDialog
+        open={inviteDialogOpen}
+        onOpenChange={handleInviteDialogChange}
+        onSend={sendInvitations}
+        sending={sending}
+        workspaceName={workspaceName}
+        initialRole={administratorInviteMode ? "ADMIN" : undefined}
+        roleLocked={administratorInviteMode}
       />
     </div>
   );
