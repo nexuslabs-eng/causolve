@@ -25,6 +25,7 @@ const toTeamResponse = (team: {
   id: string;
   organizationId: string;
   name: string;
+  memberCount: number;
   createdAt: Date;
   updatedAt: Date;
 }): Team => ({
@@ -78,7 +79,8 @@ export const createTeam = tryCatchWrapper(
       }
       throw error;
     }
-    const response: Team = toTeamResponse(team);
+    // Brand new - the join table has no rows for it yet.
+    const response: Team = toTeamResponse({ ...team, memberCount: 0 });
     sendSuccess(res, 201, response);
   },
 );
@@ -100,12 +102,13 @@ export const listTeams = tryCatchWrapper(
         orderBy: { createdAt: "asc" },
         skip: (page - 1) * limit,
         take: limit,
+        include: { _count: { select: { memberships: true } } },
       }),
       prisma.team.count({ where: { organizationId } }),
     ]);
 
     const response: TeamListResponse = {
-      items: teams.map(toTeamResponse),
+      items: teams.map((team) => toTeamResponse({ ...team, memberCount: team._count.memberships })),
       page,
       limit,
       totalCount,
@@ -124,6 +127,7 @@ export const getTeam = tryCatchWrapper(
 
     const team = await prisma.team.findFirst({
       where: { id: teamId, organizationId },
+      include: { _count: { select: { memberships: true } } },
     });
 
     if (!team) {
@@ -131,7 +135,7 @@ export const getTeam = tryCatchWrapper(
       return;
     }
 
-    const response: Team = toTeamResponse(team);
+    const response: Team = toTeamResponse({ ...team, memberCount: team._count.memberships });
     sendSuccess(res, 200, response);
   },
 );
@@ -158,6 +162,7 @@ export const updateTeam = tryCatchWrapper(
       team = await prisma.team.update({
         where: { id: teamId },
         data: { name },
+        include: { _count: { select: { memberships: true } } },
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -172,7 +177,7 @@ export const updateTeam = tryCatchWrapper(
       throw error;
     }
 
-    const response: Team = toTeamResponse(team);
+    const response: Team = toTeamResponse({ ...team, memberCount: team._count.memberships });
     sendSuccess(res, 200, response);
   },
 );

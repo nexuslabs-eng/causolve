@@ -27,6 +27,7 @@ of role.
   "id": "...",
   "organizationId": "...",
   "name": "...",
+  "memberCount": 0,
   "createdAt": "...",
   "updatedAt": "..."
 }
@@ -57,6 +58,7 @@ of role.
       "id": "...",
       "organizationId": "...",
       "name": "...",
+      "memberCount": 0,
       "createdAt": "...",
       "updatedAt": "..."
     }

@@ -26,7 +26,7 @@ describe("GET /organizations/:organizationId/teams/:teamId", () => {
     const agent = await loginAsFakeUser(app, fakeUser, CORRECT_PASSWORD);
 
     prismaMock.membership.findFirst.mockResolvedValue(buildFakeMembership());
-    const fakeTeam = buildFakeTeam();
+    const fakeTeam = buildFakeTeam({ _count: { memberships: 3 } });
     prismaMock.team.findFirst.mockResolvedValue(fakeTeam);
 
     const response = await agent.get(
@@ -35,7 +35,7 @@ describe("GET /organizations/:organizationId/teams/:teamId", () => {
 
     expect(response.status).toBe(200);
     const body = TeamSchema.parse(response.body);
-    expect(body).toMatchObject({ id: fakeTeam.id, name: fakeTeam.name });
+    expect(body).toMatchObject({ id: fakeTeam.id, name: fakeTeam.name, memberCount: 3 });
   });
 
   it("returns 404 when no team matches within this organization", async () => {
