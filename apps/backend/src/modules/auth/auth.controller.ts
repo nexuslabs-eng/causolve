@@ -338,6 +338,7 @@ const buildAuthenticatedSession = async (
       memberships: {
         take: 1,
         select: {
+          id: true,
           role: true,
           organization: {
             select: { id: true, name: true, slug: true, teamSize: true },
@@ -368,7 +369,13 @@ const buildAuthenticatedSession = async (
           teamSize: membership.organization.teamSize,
         }
       : null,
-    membership: membership ? { role: membership.role, jobRole: user.jobRole } : null,
+    membership: membership
+      ? {
+          membershipId: membership.id,
+          role: membership.role,
+          jobRole: user.jobRole,
+        }
+      : null,
     onboarding: getOnboardingProgress({
       ...user,
       hasWorkspace: membership !== null,
