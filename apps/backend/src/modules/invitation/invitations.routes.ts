@@ -28,7 +28,6 @@ router.get(
   "/organizations/:organizationId/invitations",
   isAuthenticated,
   requireOrganizationMembership,
-  requireRole("ADMIN"),
   listInvitations,
 );
 

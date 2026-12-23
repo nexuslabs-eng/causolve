@@ -71,12 +71,15 @@ export const buildFakeMembership = (overrides: Partial<Membership> = {}): Member
   ...overrides,
 });
 
-export const buildFakeTeam = (overrides: Partial<Team> = {}): Team => ({
+export const buildFakeTeam = (
+  overrides: Partial<Team> & { _count?: { memberships: number } } = {},
+): Team & { _count: { memberships: number } } => ({
   id: MOCK_TEAM_ID,
   organizationId: MOCK_ORGANIZATION_ID,
   name: "Platform Team",
   createdAt: new Date(),
   updatedAt: new Date(),
+  _count: { memberships: 0 },
   ...overrides,
 });
 

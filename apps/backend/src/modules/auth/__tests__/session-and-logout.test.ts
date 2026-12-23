@@ -57,7 +57,9 @@ describe("GET /auth/session", () => {
     const fakeMembership = buildFakeMembership();
     const userWithMembership = {
       ...fakeUser,
-      memberships: [{ role: fakeMembership.role, organization: fakeOrganization }],
+      memberships: [
+        { id: fakeMembership.id, role: fakeMembership.role, organization: fakeOrganization },
+      ],
     };
     prismaMock.user.findUnique.mockResolvedValue(userWithMembership);
 
@@ -73,7 +75,7 @@ describe("GET /auth/session", () => {
         slug: fakeOrganization.slug,
         teamSize: "SIX_TO_TWENTY",
       },
-      membership: { role: fakeMembership.role },
+      membership: { membershipId: fakeMembership.id, role: fakeMembership.role },
       onboarding: {
         status: "COMPLETED",
         nextStep: "COMPLETE",

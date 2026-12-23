@@ -122,16 +122,19 @@ describe("GET /organizations/:organizationId/invitations", () => {
     expect(prismaMock.invitation.findMany).not.toHaveBeenCalled();
   });
 
-  it("rejects when the user's role is below ADMIN", async () => {
+  it("allows an observer to list invitations - the Members & roles page shows this to every member", async () => {
     const fakeUser = buildFakeUser({ passwordHash });
     const agent = await loginAsFakeUser(app, fakeUser, CORRECT_PASSWORD);
 
-    prismaMock.membership.findFirst.mockResolvedValue(buildFakeMembership({ role: "ENGINEER" }));
+    prismaMock.membership.findFirst.mockResolvedValue(buildFakeMembership({ role: "OBSERVER" }));
+    const fakeInvitation = buildFakeInvitation();
+    prismaMock.invitation.findMany.mockResolvedValue([fakeInvitation]);
+    prismaMock.invitation.count.mockResolvedValue(1);
 
     const response = await agent.get(`/organizations/${MOCK_ORGANIZATION_ID}/invitations`);
 
-    expect(response.status).toBe(403);
-    expect(prismaMock.invitation.findMany).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    InvitationListResponseSchema.parse(response.body);
   });
 
   it("rejects when the user has no membership in the organization", async () => {
