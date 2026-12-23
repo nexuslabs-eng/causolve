@@ -8,7 +8,7 @@ import {
 
 export const CapabilitiesSection = () => {
   return (
-    <section id="capabilities" className="relative border-t border-border">
+    <section id="why-causolve" className="relative border-t border-border">
       <div className="mx-auto w-full max-w-310 px-5 py-20 sm:px-8 lg:py-28">
         <SectionHeading
           eyebrow="Capabilities"

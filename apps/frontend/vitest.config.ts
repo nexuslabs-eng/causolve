@@ -22,5 +22,6 @@ export default defineConfig({
     pool: "threads",
     maxWorkers: 1,
     fileParallelism: false,
+    isolate: false,
   },
 });

@@ -132,8 +132,8 @@ const TermsOfUseContent = () => (
       </p>
 
       <p>
-        An administrator who wishes to leave an organization must transfer the administrator role to
-        another eligible member before their departure can be completed.
+        An administrator who wishes to leave an organization must add another eligible administrator
+        before their departure can be completed.
       </p>
 
       <p>
@@ -317,7 +317,7 @@ const TermsOfUseContent = () => (
 
       <p>
         Account closure and organization departure may be subject to applicable membership and
-        administrator-transfer requirements.
+        administrator-assignment requirements.
       </p>
 
       <p>We may suspend or restrict access where reasonably necessary to:</p>

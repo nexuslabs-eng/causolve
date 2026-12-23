@@ -52,4 +52,4 @@ export * from "./account-management/enums.js";
 export * from "./account-management/account-management-error-codes.js";
 export * from "./account-management/account-deletion.schema.js";
 export * from "./account-management/workspace-deletion.schema.js";
-export * from "./account-management/admin-transfer.schema.js";
+export * from "./account-management/administrator-assignment.schema.js";

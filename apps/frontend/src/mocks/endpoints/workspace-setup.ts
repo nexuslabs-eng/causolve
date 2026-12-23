@@ -3,7 +3,13 @@ import {
   WorkspaceSetupResponseSchema,
 } from "contracts/onboarding/workspace-setup.schema";
 import { http, HttpResponse } from "msw";
-import { apiError, authSession, MOCK_ORGANIZATION_ID, setAuthSession } from "@/mocks/utils";
+import {
+  apiError,
+  authSession,
+  MOCK_MEMBERSHIP_ID,
+  MOCK_ORGANIZATION_ID,
+  setAuthSession,
+} from "@/mocks/utils";
 import { apiEndpoint } from "@/lib/api/api-config";
 
 export const workspaceSetup = http.post(
@@ -32,7 +38,9 @@ export const workspaceSetup = http.post(
         teamSize: result.data.teamSize,
       },
       membership: {
+        membershipId: MOCK_MEMBERSHIP_ID,
         role: "ADMIN",
+        jobRole: null,
       },
       onboarding: {
         ...authSession.onboarding,

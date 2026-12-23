@@ -10,7 +10,7 @@ import {
 import { http, HttpResponse } from "msw";
 import { apiEndpoint } from "@/lib/api/api-config";
 import { getAuthSession } from "@/mocks/auth-state";
-import { MOCK_WORKSPACE_MEMBERS } from "@/mocks/fixtures/workspace-members";
+import { getMockWorkspaceMembers } from "@/mocks/state/workspace-members";
 import { apiError } from "@/mocks/utils";
 
 const STORAGE_KEY = "causolve_mock_invitations";
@@ -43,15 +43,17 @@ const requireWorkspace = (organizationId: string) => {
 };
 
 const seedInvitations = (organizationId: string): InvitationListItem[] => {
+  const workspaceMembers = getMockWorkspaceMembers();
+
   const invitedBy = {
-    id: MOCK_WORKSPACE_MEMBERS[0].userId,
-    fullName: MOCK_WORKSPACE_MEMBERS[0].fullName,
+    id: workspaceMembers[0]?.userId ?? "00000000-0000-4000-8000-000000000000",
+    fullName: workspaceMembers[0]?.fullName ?? "Causolve administrator",
   };
 
-  return MOCK_WORKSPACE_MEMBERS.map((member, index) => {
+  return workspaceMembers.map((member, index) => {
     const createdAt = member.joinedAt;
     const invitation = InvitationSchema.parse({
-      id: `26262626-2626-4626-8626-26262626262${index}`,
+      id: `26262626-2626-4626-8626-${String(index + 1).padStart(12, "0")}`,
       organizationId,
       email: member.email,
       role: member.role,

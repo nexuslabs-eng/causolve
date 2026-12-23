@@ -9,12 +9,12 @@ export const AccountDeletionWorkspaceSchema = z.object({
   currentRole: RoleSchema,
   activeAdminCount: z.number().int().nonnegative(),
   isSoleAdmin: z.boolean(),
-  requiresAdminTransfer: z.boolean(),
+  requiresAdministratorAssignment: z.boolean(),
 });
 
 export const AccountDeletionEligibilitySchema = z.object({
   allowed: z.boolean(),
-  requiresAdminTransfer: z.boolean(),
+  requiresAdministratorAssignment: z.boolean(),
   workspaces: z.array(AccountDeletionWorkspaceSchema),
 });
 
@@ -34,7 +34,7 @@ export const AccountDeletionRequestSchema = z.object({
   id: IdSchema,
   scope: DeletionScopeSchema,
   status: AccountDeletionStatusSchema,
-  requiresAdminTransfer: z.boolean(),
+  requiresAdministratorAssignment: z.boolean(),
   blockingOrganizationIds: z.array(IdSchema),
   createdAt: DateTimeSchema,
   updatedAt: DateTimeSchema,

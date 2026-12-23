@@ -51,6 +51,16 @@ import {
   updateAuditSettings,
   updateInvestigationSettings,
 } from "@/mocks/endpoints/settings";
+import {
+  confirmAccountDeletion,
+  createAccountDeletionRequest,
+  getAccountDeletionEligibility,
+} from "@/mocks/endpoints/account-deletion";
+import { createAdministratorAssignment } from "@/mocks/endpoints/administrator-assignment";
+import {
+  deleteWorkspace,
+  getWorkspaceDeletionEligibility,
+} from "@/mocks/endpoints/workspace-deletion";
 
 export const handlers = [
   http.get(apiEndpoint("/auth/session"), () =>
@@ -96,5 +106,11 @@ export const handlers = [
   createInvitation,
   resendInvitation,
   revokeInvitation,
+  getAccountDeletionEligibility,
+  createAccountDeletionRequest,
+  confirmAccountDeletion,
+  createAdministratorAssignment,
+  getWorkspaceDeletionEligibility,
+  deleteWorkspace,
   incident,
 ];

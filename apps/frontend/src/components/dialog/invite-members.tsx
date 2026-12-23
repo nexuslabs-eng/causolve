@@ -19,6 +19,8 @@ const InviteMembersDialog = ({
   onSend,
   sending = false,
   workspaceName,
+  initialRole,
+  roleLocked = false,
 }: InviteMembersDialogProps) => {
   const [sent, setSent] = useState(false);
   const [sentCount, setSentCount] = useState(0);
@@ -58,7 +60,7 @@ const InviteMembersDialog = ({
                 </div>
 
                 <InviteMembersForm
-                  key={open ? "open" : "closed"}
+                  key={`${open ? "open" : "closed"}-${initialRole ?? "default"}`}
                   onSend={onSend}
                   onSent={(count) => {
                     setSentCount(count);
@@ -66,6 +68,8 @@ const InviteMembersDialog = ({
                   }}
                   onCancel={() => handleOpenChange(false)}
                   sending={sending}
+                  initialRole={initialRole}
+                  roleLocked={roleLocked}
                 />
               </>
             )}

@@ -3,6 +3,7 @@ import { createBrowserRouter } from "react-router-dom";
 import { AppLoading } from "@/components/loading/AppLoading";
 import RouteErrorBoundary from "@/features/errors/pages/RouteErrorBoundary";
 import { publicAuthRoutes, protectedOnboardingRoutes } from "@/app/router/auth";
+import { docsRoutes } from "@/app/router/docs";
 import { PublicRoute } from "@/app/routes/PublicRoute";
 import { ProtectedRoute } from "@/app/routes/ProtectedRoute";
 import { personalRoutes, workspaceRoutes } from "@/app/routes/setting-routes";
@@ -44,6 +45,18 @@ export const router = createBrowserRouter([
             ],
           },
         ],
+      },
+
+      {
+        path: "docs",
+        lazy: async () => {
+          const module = await import("@/features/docs/components/Layout");
+
+          return {
+            Component: module.Layout,
+          };
+        },
+        children: docsRoutes,
       },
 
       {

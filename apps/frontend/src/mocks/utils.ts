@@ -24,6 +24,7 @@ import {
   validatePasswordResetToken,
   verifyMockEmailCode,
 } from "@/mocks/auth-state";
+import { resetMockWorkspaceMembers } from "@/mocks/state/workspace-members";
 
 export {
   authSession,
@@ -43,6 +44,7 @@ export {
 };
 
 export const MOCK_USER_ID = "16161616-1616-4616-8616-161616161616";
+export const MOCK_MEMBERSHIP_ID = "17171717-1717-4717-8717-171717171718";
 export const MOCK_ORGANIZATION_ID = "17171717-1717-4717-8717-171717171717";
 export const MOCK_WORKSPACE_NAME = "Acme Engineering";
 export const MOCK_WORKSPACE_SLUG = "acme-engineering";
@@ -87,6 +89,7 @@ export const resetMockState = () => {
   resetMockAuthState();
   resetMockProfile();
   resetNotificationPreferences();
+  resetMockWorkspaceMembers();
 };
 
 export const setNotificationPreferences = (preferences: unknown) => {

@@ -24,7 +24,7 @@ export const ControlSection = () => {
   const trail = getTrail(decision);
 
   return (
-    <section id="control" className="relative border-t border-border bg-surface-inset/40">
+    <section id="security" className="relative border-t border-border bg-surface-inset/40">
       <div className="mx-auto w-full max-w-310 px-5 py-20 sm:px-8 lg:py-28">
         <SectionHeading
           eyebrow="Human control"
@@ -74,7 +74,11 @@ export const ControlSection = () => {
                 {[
                   { k: "risk level", v: "MEDIUM", tone: "text-warning" },
                   { k: "blast radius", v: "SERVICE", tone: "text-foreground" },
-                  { k: "required role", v: "incident_commander", tone: "text-primary-bright" },
+                  {
+                    k: "required role",
+                    v: "incident_commander",
+                    tone: "text-primary-bright",
+                  },
                 ].map((item) => (
                   <div
                     key={item.k}

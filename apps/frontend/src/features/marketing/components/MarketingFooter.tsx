@@ -42,6 +42,7 @@ const MarketingFooter = () => {
                         <a
                           href={link.url}
                           target={link.target_blank ? "_blank" : undefined}
+                          rel={link.target_blank ? "noreferrer" : undefined}
                           className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                         >
                           {link.name}

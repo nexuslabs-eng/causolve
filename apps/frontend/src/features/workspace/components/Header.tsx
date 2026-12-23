@@ -124,14 +124,15 @@ export const Header = ({ onOpenNavigation, collapsed, onToggleSidebar }: HeaderP
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="hidden sm:inline-flex"
-              aria-label="Help and documentation"
+            <a
+              href="/docs"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open Help and documentation"
+              className="h-9 w-9 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-accent hover:text-accent-foreground"
             >
-              <BookOpen />
-            </Button>
+              <BookOpen aria-hidden="true" />
+            </a>
           </TooltipTrigger>
           <TooltipContent>Help and documentation</TooltipContent>
         </Tooltip>
