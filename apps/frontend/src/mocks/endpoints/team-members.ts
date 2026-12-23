@@ -6,10 +6,11 @@ import {
   type WorkspaceMember,
 } from "contracts/teams/team-members.schema";
 import { http, HttpResponse } from "msw";
+
 import { apiEndpoint } from "@/lib/api/api-config";
-import { apiError } from "@/mocks/utils";
 import { getAuthSession } from "@/mocks/auth-state";
-import { MOCK_WORKSPACE_MEMBERS } from "@/mocks/fixtures/workspace-members";
+import { getMockWorkspaceMember, getMockWorkspaceMembers } from "@/mocks/state/workspace-members";
+import { apiError } from "@/mocks/utils";
 
 const STORAGE_KEY = "causolve_mock_team_members";
 
@@ -24,7 +25,9 @@ const readRecords = (): TeamMembershipRecord[] => {
     const raw = globalThis.localStorage?.getItem(STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
 
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
 
     return parsed.filter(
       (record): record is TeamMembershipRecord =>
@@ -68,9 +71,6 @@ const requireWorkspace = (organizationId: string, adminOnly = false) => {
   return null;
 };
 
-const getMember = (membershipId: string) =>
-  MOCK_WORKSPACE_MEMBERS.find((member) => member.membershipId === membershipId);
-
 const getTeamMembershipIds = (organizationId: string, teamId: string) =>
   readRecords().find(
     (record) => record.organizationId === organizationId && record.teamId === teamId,
@@ -81,7 +81,14 @@ const setTeamMembershipIds = (organizationId: string, teamId: string, membership
     (record) => !(record.organizationId === organizationId && record.teamId === teamId),
   );
 
-  writeRecords([...records, { organizationId, teamId, membershipIds }]);
+  writeRecords([
+    ...records,
+    {
+      organizationId,
+      teamId,
+      membershipIds,
+    },
+  ]);
 };
 
 const listResponse = (items: WorkspaceMember[]) =>
@@ -98,9 +105,12 @@ export const listWorkspaceMembers = http.get(
   ({ params }) => {
     const organizationId = String(params.organizationId);
     const authenticationError = requireWorkspace(organizationId);
-    if (authenticationError) return authenticationError;
 
-    return HttpResponse.json(listResponse(MOCK_WORKSPACE_MEMBERS));
+    if (authenticationError) {
+      return authenticationError;
+    }
+
+    return HttpResponse.json(listResponse(getMockWorkspaceMembers()));
   },
 );
 
@@ -110,10 +120,14 @@ export const listTeamMembers = http.get(
     const organizationId = String(params.organizationId);
     const teamId = String(params.teamId);
     const authenticationError = requireWorkspace(organizationId);
-    if (authenticationError) return authenticationError;
+
+    if (authenticationError) {
+      return authenticationError;
+    }
 
     const membershipIds = new Set(getTeamMembershipIds(organizationId, teamId));
-    const members = MOCK_WORKSPACE_MEMBERS.filter((member) =>
+
+    const members = getMockWorkspaceMembers().filter((member) =>
       membershipIds.has(member.membershipId),
     );
 
@@ -127,16 +141,21 @@ export const addTeamMember = http.post(
     const organizationId = String(params.organizationId);
     const teamId = String(params.teamId);
     const authenticationError = requireWorkspace(organizationId, true);
-    if (authenticationError) return authenticationError;
+
+    if (authenticationError) {
+      return authenticationError;
+    }
 
     const result = AddTeamMemberRequestSchema.safeParse(await request.json());
+
     if (!result.success) {
       return HttpResponse.json(apiError("INVALID_REQUEST", "Select a valid workspace member."), {
         status: 400,
       });
     }
 
-    const member = getMember(result.data.membershipId);
+    const member = getMockWorkspaceMember(result.data.membershipId);
+
     if (!member) {
       return HttpResponse.json(apiError("MEMBERSHIP_NOT_FOUND", "Workspace member not found."), {
         status: 404,
@@ -144,6 +163,7 @@ export const addTeamMember = http.post(
     }
 
     const membershipIds = getTeamMembershipIds(organizationId, teamId);
+
     if (membershipIds.includes(member.membershipId)) {
       return HttpResponse.json(
         apiError("TEAM_MEMBER_ALREADY_ADDED", "This member is already part of the team."),
@@ -153,9 +173,13 @@ export const addTeamMember = http.post(
 
     setTeamMembershipIds(organizationId, teamId, [...membershipIds, member.membershipId]);
 
-    return HttpResponse.json(AddTeamMemberResponseSchema.parse({ added: true, member }), {
-      status: 201,
-    });
+    return HttpResponse.json(
+      AddTeamMemberResponseSchema.parse({
+        added: true,
+        member,
+      }),
+      { status: 201 },
+    );
   },
 );
 
@@ -166,9 +190,13 @@ export const removeTeamMember = http.delete(
     const teamId = String(params.teamId);
     const membershipId = String(params.membershipId);
     const authenticationError = requireWorkspace(organizationId, true);
-    if (authenticationError) return authenticationError;
+
+    if (authenticationError) {
+      return authenticationError;
+    }
 
     const membershipIds = getTeamMembershipIds(organizationId, teamId);
+
     if (!membershipIds.includes(membershipId)) {
       return HttpResponse.json(apiError("TEAM_MEMBER_NOT_FOUND", "Team member not found."), {
         status: 404,

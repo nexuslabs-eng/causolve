@@ -22,7 +22,14 @@ import {
 } from "@/features/workspace/lib/invite-members";
 import type { InvitationFormProps, InviteMembersFormValues } from "@/types/invitations";
 
-export const InviteMembersForm = ({ onSend, onSent, onCancel, sending }: InvitationFormProps) => {
+export const InviteMembersForm = ({
+  onSend,
+  onSent,
+  onCancel,
+  sending,
+  initialRole = "ENGINEER",
+  roleLocked = false,
+}: InvitationFormProps) => {
   const [sendError, setSendError] = useState<string>();
 
   const {
@@ -38,7 +45,7 @@ export const InviteMembersForm = ({ onSend, onSent, onCancel, sending }: Invitat
       invitations: [
         {
           email: "",
-          role: "ENGINEER",
+          role: initialRole,
           jobRole: "SOFTWARE_ENGINEER",
         },
       ],
@@ -76,7 +83,7 @@ export const InviteMembersForm = ({ onSend, onSent, onCancel, sending }: Invitat
   const addInvitationRow = () => {
     append({
       email: "",
-      role: "ENGINEER",
+      role: initialRole,
       jobRole: "SOFTWARE_ENGINEER",
     });
 
@@ -151,6 +158,7 @@ export const InviteMembersForm = ({ onSend, onSent, onCancel, sending }: Invitat
                       items={ROLE_OPTIONS}
                       value={roleField.value}
                       onValueChange={roleField.onChange}
+                      disabled={roleLocked}
                     >
                       <SelectTrigger id={`invite-role-${field.id}`} className="w-full">
                         <SelectValue />
@@ -216,10 +224,6 @@ export const InviteMembersForm = ({ onSend, onSent, onCancel, sending }: Invitat
         <Plus aria-hidden="true" />
         Add another
       </Button>
-
-      {!onSend && (
-        <p className="text-sm text-muted-foreground">Invitation sending will be available soon.</p>
-      )}
 
       <div className="flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-end">
         <Button type="button" variant="subtle" disabled={sending} onClick={handleCancel}>

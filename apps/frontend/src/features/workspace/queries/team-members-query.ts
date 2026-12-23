@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import { getTeamMembers, getWorkspaceMembers } from "@/features/workspace/api/team-members";
 
 export const workspaceMembersQueryKey = (organizationId: string) =>
@@ -12,6 +13,7 @@ export const workspaceMembersQueryOptions = (organizationId: string) =>
     queryKey: workspaceMembersQueryKey(organizationId),
     queryFn: () => getWorkspaceMembers(organizationId),
     enabled: Boolean(organizationId),
+    staleTime: 30000,
     retry: false,
   });
 

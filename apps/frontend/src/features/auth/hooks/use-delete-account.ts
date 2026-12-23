@@ -1,16 +1,29 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
-import { deleteAccount } from "@/features/auth/api/account";
+import { queryClient } from "@/lib/query-client";
+
+import {
+  confirmAccountDeletion,
+  createAccountDeletionRequest,
+} from "@/features/auth/api/account-deletion";
 import { authSessionQueryKey } from "@/features/auth/queries/auth-session-query-options";
 import { signupCompletionQueryKey } from "@/features/auth/queries/signup-completion-query-options";
-import { queryClient } from "@/lib/query-client";
+
+import { accountDeletionEligibilityQueryOptions } from "@/features/auth/queries/account-deletion-query-options";
+
+export const useAccountDeletionEligibility = () =>
+  useQuery(accountDeletionEligibilityQueryOptions());
 
 export const useDeleteAccount = () => {
   const navigate = useNavigate();
 
   return useMutation({
-    mutationFn: deleteAccount,
+    mutationFn: async () => {
+      await createAccountDeletionRequest({ acknowledgeDataLoss: true });
+
+      return confirmAccountDeletion({ confirmation: "DELETE MY ACCOUNT" });
+    },
 
     onSuccess: async () => {
       queryClient.setQueryData(authSessionQueryKey, {
