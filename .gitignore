@@ -63,3 +63,4 @@ Thumbs.db
 .pnpm-store/
 
 E2E.md
+/doc-implementation.md
