@@ -2,7 +2,9 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 
-import { PWAInstallPrompt } from "@/components/pwa/PWAInstallPrompt";
+import "@/components/pwa/install-events";
+
+import { DeferredPWAInstallPrompt } from "@/components/pwa/DeferredPWAInstallPrompt";
 import { DeferredPWAUpdatePrompt } from "@/components/pwa/DeferredPWAUpdatePrompt";
 import { AppLoading } from "@/components/loading/AppLoading";
 
@@ -17,11 +19,7 @@ const AppRouter = lazy(async () => {
   return { default: Router };
 });
 
-const RouterFallback = () => (
-  <main className="grid min-h-svh place-items-center bg-background" aria-busy="true">
-    <AppLoading />
-  </main>
-);
+const RouterFallback = () => <AppLoading />;
 
 const ReactQueryDevtools = lazy(async () => {
   const module = await import("@tanstack/react-query-devtools");
@@ -77,7 +75,7 @@ const AppRuntime = () => {
       )}
 
       <DeferredPWAUpdatePrompt />
-      <PWAInstallPrompt />
+      <DeferredPWAInstallPrompt />
     </QueryClientProvider>
   );
 };

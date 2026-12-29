@@ -1,11 +1,8 @@
-import { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { AppLoading } from "@/components/loading/AppLoading";
 import RouteErrorBoundary from "@/features/errors/pages/RouteErrorBoundary";
 import { publicAuthRoutes, protectedOnboardingRoutes } from "@/app/router/auth";
 import { docsRoutes } from "@/app/router/docs";
-import { PublicRoute } from "@/app/routes/PublicRoute";
-import { ProtectedRoute } from "@/app/routes/ProtectedRoute";
 import { personalRoutes, workspaceRoutes } from "@/app/routes/setting-routes";
 
 export const router = createBrowserRouter([
@@ -15,32 +12,50 @@ export const router = createBrowserRouter([
     ErrorBoundary: RouteErrorBoundary,
     lazy: async () => {
       const module = await import("@/app/App");
+
       return { Component: module.default };
     },
+
     children: [
       {
-        Component: PublicRoute,
+        lazy: async () => {
+          const module = await import("@/app/routes/PublicRoute");
+
+          return { Component: module.PublicRoute };
+        },
+
         children: [
           {
             lazy: async () => {
               const module = await import("@/layouts/MarketingLayout");
+
               return { Component: module.default };
             },
+
             children: [
               {
                 index: true,
                 lazy: async () => {
                   const module = await import("@/features/marketing/pages/HomePage");
+
                   return { Component: module.default };
                 },
               },
               {
                 path: "privacy",
-                Component: lazy(() => import("@/features/legal/pages/PrivacyPolicy")),
+                lazy: async () => {
+                  const module = await import("@/features/legal/pages/PrivacyPolicy");
+
+                  return { Component: module.default };
+                },
               },
               {
                 path: "terms",
-                Component: lazy(() => import("@/features/legal/pages/TermsOfUse")),
+                lazy: async () => {
+                  const module = await import("@/features/legal/pages/TermsOfUse");
+
+                  return { Component: module.default };
+                },
               },
             ],
           },
@@ -50,38 +65,64 @@ export const router = createBrowserRouter([
       {
         path: "docs",
         lazy: async () => {
-          const module = await import("@/features/docs/components/Layout");
+          const module = await import("@/layouts/DocLayout");
 
-          return {
-            Component: module.Layout,
-          };
+          return { Component: module.DocLayout };
         },
+
         children: docsRoutes,
       },
 
       {
         lazy: async () => {
           const module = await import("@/layouts/AuthLayout");
+
           return { Component: module.default };
         },
+
         children: [
-          { Component: PublicRoute, children: publicAuthRoutes },
-          { Component: ProtectedRoute, children: protectedOnboardingRoutes },
+          {
+            lazy: async () => {
+              const module = await import("@/app/routes/PublicRoute");
+
+              return { Component: module.PublicRoute };
+            },
+
+            children: publicAuthRoutes,
+          },
+          {
+            lazy: async () => {
+              const module = await import("@/app/routes/ProtectedRoute");
+
+              return { Component: module.ProtectedRoute };
+            },
+
+            children: protectedOnboardingRoutes,
+          },
         ],
       },
+
       {
-        Component: ProtectedRoute,
+        lazy: async () => {
+          const module = await import("@/app/routes/ProtectedRoute");
+
+          return { Component: module.ProtectedRoute };
+        },
+
         children: [
           {
             lazy: async () => {
               const module = await import("@/layouts/AppLayout");
+
               return { Component: module.AppLayout };
             },
+
             children: [
               {
                 path: "workspace",
                 lazy: async () => {
                   const module = await import("@/features/workspace/pages/Overview");
+
                   return { Component: module.Overview };
                 },
               },
@@ -89,25 +130,34 @@ export const router = createBrowserRouter([
                 path: "settings",
                 lazy: async () => {
                   const module = await import("@/features/workspace/pages/PersonalSettings");
+
                   return { Component: module.PersonalSettings };
                 },
+
                 children: personalRoutes,
               },
               {
                 path: "workspace/settings",
                 lazy: async () => {
                   const module = await import("@/features/workspace/pages/WorkspaceSettings");
+
                   return { Component: module.WorkspaceSettings };
                 },
+
                 children: workspaceRoutes,
               },
             ],
           },
         ],
       },
+
       {
         path: "*",
-        Component: lazy(() => import("@/features/errors/pages/NotFound")),
+        lazy: async () => {
+          const module = await import("@/features/errors/pages/NotFound");
+
+          return { Component: module.default };
+        },
       },
     ],
   },

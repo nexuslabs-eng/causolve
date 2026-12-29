@@ -8,6 +8,7 @@ import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 const App = () => {
   const { pathname } = useLocation();
   const session = useAuthSession();
+
   const enteringWorkspace = pathname.startsWith("/data-flow-test/");
   const initialMarketingRoute = pathname === "/";
 
