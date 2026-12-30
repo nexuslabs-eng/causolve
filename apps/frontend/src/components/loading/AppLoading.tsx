@@ -30,7 +30,7 @@ export const AppLoading = ({ failed = false, onRetry }: AppLoadingProps) => {
 
   return (
     <main
-      className="relative grid min-h-svh place-items-center overflow-hidden bg-background px-6 py-12"
+      className="relative grid min-h-svh w-full place-items-center overflow-hidden bg-background px-6 py-12"
       onPointerMove={moveGraphic}
       onPointerLeave={resetGraphic}
       aria-busy={!failed}

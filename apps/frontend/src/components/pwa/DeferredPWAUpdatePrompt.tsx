@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 
-const PWAUpdatePrompt = lazy(async () => {
-  const module = await import("@/components/pwa/PWAUpdatePrompt");
+const UpdatePrompt = lazy(async () => {
+  const module = await import("@/components/pwa/UpdatePrompt");
 
   return {
-    default: module.PWAUpdatePrompt,
+    default: module.UpdatePrompt,
   };
 });
 
@@ -45,7 +45,7 @@ export const DeferredPWAUpdatePrompt = () => {
 
   return (
     <Suspense fallback={null}>
-      <PWAUpdatePrompt />
+      <UpdatePrompt />
     </Suspense>
   );
 };
