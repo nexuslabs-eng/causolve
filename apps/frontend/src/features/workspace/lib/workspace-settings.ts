@@ -7,9 +7,9 @@ export const WORKSPACE_SETTINGS = [
   },
   {
     key: "members",
-    label: "Members & roles",
-    title: "Members & roles",
-    description: "Manage workspace membership, invitations, and roles.",
+    label: "Invitations",
+    title: "Invitations",
+    description: "Manage invitations sent to the members of this organization.",
   },
   {
     key: "teams",

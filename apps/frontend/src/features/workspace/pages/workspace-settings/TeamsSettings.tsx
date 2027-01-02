@@ -1,71 +1,35 @@
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
-import type { Team } from "contracts/teams/team.schema";
 import { Button } from "@/components/ui/button";
-import { TeamFormDialog } from "@/components/dialog/team-form";
-import { TeamMembersDialog } from "@/components/dialog/team-members";
 import { TeamsList } from "@/features/workspace/components/TeamsList";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
-import {
-  useCreateTeam,
-  useDeleteTeam,
-  useTeams,
-  useUpdateTeam,
-} from "@/features/workspace/hooks/use-teams";
+import { useDeleteTeam, useTeams } from "@/features/workspace/hooks/use-teams";
 import { isApiClientError } from "@/lib/api/api-client-error";
+import {
+  TeamsSettingsDialogs,
+  type TeamsSettingsDialogsHandle,
+} from "@/features/workspace/components/TeamsSettingsDialogs";
 
 const TeamsSettings = () => {
   const [page, setPage] = useState(1);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingTeam, setEditingTeam] = useState<Team>();
 
-  const [membersDialogOpen, setMembersDialogOpen] = useState(false);
-  const [membersTeam, setMembersTeam] = useState<Team>();
   const [deletingTeamId, setDeletingTeamId] = useState<string | null>(null);
   const { data: session } = useAuthSession();
   const organizationId = session?.authenticated
     ? (session.activeWorkspace?.organizationId ?? "")
     : "";
   const teamsQuery = useTeams(organizationId, page);
-  const createMutation = useCreateTeam();
-  const updateMutation = useUpdateTeam();
   const deleteMutation = useDeleteTeam();
 
+  const dialogsRef = useRef<TeamsSettingsDialogsHandle>(null);
+
   const openCreate = () => {
-    setEditingTeam(undefined);
-    setDialogOpen(true);
+    dialogsRef.current?.openCreate();
   };
+
   const openEdit = (teamId: string) => {
-    const team = teamsQuery.data?.items.find((item) => item.id === teamId);
-    if (team) {
-      setEditingTeam(team);
-      setDialogOpen(true);
-    }
-  };
-
-  const formError = createMutation.error ?? updateMutation.error;
-  const errorMessage = formError
-    ? isApiClientError(formError)
-      ? formError.message
-      : "Unable to save the team."
-    : undefined;
-
-  const handleSubmit = (values: { name: string }) => {
-    if (!organizationId) return;
-    const callbacks = {
-      onSuccess: () => {
-        setDialogOpen(false);
-        toast.success(editingTeam ? "Team renamed successfully." : "Team created successfully.");
-      },
-      onError: (error: unknown) =>
-        toast.error(isApiClientError(error) ? error.message : "Unable to save the team."),
-    };
-    if (editingTeam) {
-      updateMutation.mutate({ organizationId, teamId: editingTeam.id, input: values }, callbacks);
-    } else {
-      createMutation.mutate({ organizationId, input: values }, callbacks);
-    }
+    dialogsRef.current?.openEdit(teamId);
   };
 
   const handleDelete = (teamId: string) => {
@@ -86,17 +50,8 @@ const TeamsSettings = () => {
     );
   };
 
-  const saving = createMutation.isPending || updateMutation.isPending;
-
   const openMembers = (teamId: string) => {
-    const team = teamsQuery.data?.items.find((item) => item.id === teamId);
-
-    if (!team) {
-      return;
-    }
-
-    setMembersTeam(team);
-    setMembersDialogOpen(true);
+    dialogsRef.current?.openMembers(teamId);
   };
 
   return (
@@ -134,26 +89,10 @@ const TeamsSettings = () => {
         />
       </section>
 
-      <TeamFormDialog
-        open={dialogOpen}
-        team={editingTeam}
-        saving={saving}
-        error={errorMessage}
-        onOpenChange={setDialogOpen}
-        onSubmit={handleSubmit}
-      />
-
-      <TeamMembersDialog
-        open={membersDialogOpen}
+      <TeamsSettingsDialogs
+        ref={dialogsRef}
         organizationId={organizationId}
-        team={membersTeam}
-        onOpenChange={(open) => {
-          setMembersDialogOpen(open);
-
-          if (!open) {
-            setMembersTeam(undefined);
-          }
-        }}
+        teams={teamsQuery.data?.items ?? []}
       />
     </div>
   );

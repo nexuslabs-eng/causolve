@@ -22,8 +22,16 @@ export const SecuritySettings = () => {
 
   const [administratorInviteMode, setAdministratorInviteMode] = useState(false);
 
-  const { inviteDialogOpen, setInviteDialogOpen, workspaceName, sendInvitations, sending } =
-    useMembersSettings();
+  const organizationId = session?.authenticated
+    ? (session.activeWorkspace?.organizationId ?? "")
+    : "";
+
+  const workspaceName = session?.authenticated ? session.activeWorkspace?.name : undefined;
+
+  const { inviteDialogOpen, setInviteDialogOpen, sendInvitations, sending } = useMembersSettings({
+    organizationId,
+    workspaceName,
+  });
 
   const deleteDialogOpen = useAccountOwnershipStore((state) => state.deleteDialogOpen);
   const administratorDialogOpen = useAccountOwnershipStore(
@@ -49,10 +57,6 @@ export const SecuritySettings = () => {
   const deleteAccountMutation = useDeleteAccount();
 
   const user = session?.authenticated ? session.user : undefined;
-
-  const organizationId = session?.authenticated
-    ? (session.activeWorkspace?.organizationId ?? "")
-    : "";
 
   const membersQuery = useQuery(workspaceMembersQueryOptions(organizationId));
 
