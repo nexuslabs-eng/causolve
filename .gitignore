@@ -63,3 +63,5 @@ Thumbs.db
 .pnpm-store/
 
 E2E.md
+frontend-performance.md
+perf-baseline.md

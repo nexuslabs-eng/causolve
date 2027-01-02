@@ -4,7 +4,7 @@ import { Link, Outlet } from "react-router-dom";
 import { Sidebar } from "@/features/docs/components/Sidebar";
 import { Button } from "@/components/ui/button";
 
-export const Layout = () => {
+export const DocLayout = () => {
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
 
   return (

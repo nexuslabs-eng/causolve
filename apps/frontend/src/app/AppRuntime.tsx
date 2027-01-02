@@ -1,12 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
-// import { RouterProvider } from "react-router-dom";
-
-// import { router } from "@/app/router/router";
 import { queryClient } from "@/lib/query-client";
 
-import { PWAInstallPrompt } from "@/components/pwa/PWAInstallPrompt";
-import { PWAUpdatePrompt } from "@/components/pwa/PWAUpdatePrompt";
+import "@/components/pwa/install-events";
+
+import { DeferredPWAInstallPrompt } from "@/components/pwa/DeferredPWAInstallPrompt";
+import { DeferredPWAUpdatePrompt } from "@/components/pwa/DeferredPWAUpdatePrompt";
 import { AppLoading } from "@/components/loading/AppLoading";
 
 const AppRouter = lazy(async () => {
@@ -20,13 +19,7 @@ const AppRouter = lazy(async () => {
   return { default: Router };
 });
 
-const RouterFallback = () => (
-  <main className="grid min-h-svh place-items-center bg-background" aria-busy="true">
-    <AppLoading />
-    {/* <div className="size-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-    <span className="sr-only">Preparing Causolve</span> */}
-  </main>
-);
+const RouterFallback = () => <AppLoading />;
 
 const ReactQueryDevtools = lazy(async () => {
   const module = await import("@tanstack/react-query-devtools");
@@ -81,8 +74,8 @@ const AppRuntime = () => {
         </Suspense>
       )}
 
-      <PWAUpdatePrompt />
-      <PWAInstallPrompt />
+      <DeferredPWAUpdatePrompt />
+      <DeferredPWAInstallPrompt />
     </QueryClientProvider>
   );
 };
