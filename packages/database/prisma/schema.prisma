@@ -61,6 +61,21 @@ enum InvitationStatus {
   REVOKED
 }
 
+enum DeletionScope {
+  PERSONAL_ACCOUNT
+  WORKSPACE
+}
+
+enum AccountDeletionStatus {
+  PENDING_CONFIRMATION
+  PENDING_ADMIN_ASSIGNMENT
+  READY
+  PROCESSING
+  COMPLETED
+  CANCELED
+  FAILED
+}
+
 enum IncidentSeverity {
   LOW
   MEDIUM
@@ -181,6 +196,7 @@ model User {
   incidents                 Incident[]
   notificationPreferences   NotificationPreferences?
   userPreferences           UserPreferences?
+  accountDeletionRequest    AccountDeletionRequest?
 }
 
 // Matches connect-pg-simple's expected table exactly (sid/sess/expire),
@@ -310,6 +326,16 @@ model UserPreferences {
   dateFormat DateFormat @default(DD_MM_YYYY)
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
+}
+
+model AccountDeletionRequest {
+  id        String                @id @default(uuid())
+  userId    String                @unique
+  status    AccountDeletionStatus @default(PENDING_CONFIRMATION)
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model AiEvidenceSettings {

@@ -17,6 +17,7 @@ import investigationsRouter from "./modules/investigations/investigation.routes.
 import workspaceRouter from "./modules/workspace/workspace.routes.js";
 import personalSettingsRouter from "./modules/personal-settings/personal-settings.routes.js";
 import organizationSettingsRouter from "./modules/organization-settings/organization-settings.routes.js";
+import accountManagementRouter from "./modules/account-management/account-management.routes.js";
 import devRouter from "./modules/dev/dev.routes.js";
 
 const app = express();
@@ -82,7 +83,7 @@ app.use(investigationsRouter);
 app.use("/workspace", workspaceRouter);
 app.use("/settings", personalSettingsRouter);
 app.use(organizationSettingsRouter);
-
+app.use(accountManagementRouter);
 // Dev/test-only cleanup tooling — never reachable once deployed.
 if (env.NODE_ENV !== "production") {
   app.use("/dev", devRouter);
