@@ -5,6 +5,7 @@ import type { Team, TeamListResponse } from "contracts/teams/team.schema";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SettingsLoadError } from "@/features/workspace/components/SettingsLoadError";
+import { useMemo } from "react";
 
 const features = tableFeatures({});
 type TeamsListProps = {
@@ -124,95 +125,98 @@ const TeamsTable = ({
   onDelete: (teamId: string) => void;
   onManageMembers: (teamId: string) => void;
 }) => {
-  const columns: Array<ColumnDef<typeof features, Team>> = [
-    {
-      accessorKey: "name",
-      header: "Team",
-      cell: (info) => <p className="font-medium text-foreground">{info.getValue<string>()}</p>,
-    },
-    {
-      accessorKey: "createdAt",
-      header: "Created",
-      cell: (info) =>
-        new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
-          new Date(info.getValue<string>()),
+  const columns = useMemo<Array<ColumnDef<typeof features, Team>>>(
+    () => [
+      {
+        accessorKey: "name",
+        header: "Team",
+        cell: (info) => <p className="font-medium text-foreground">{info.getValue<string>()}</p>,
+      },
+      {
+        accessorKey: "createdAt",
+        header: "Created",
+        cell: (info) =>
+          new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
+            new Date(info.getValue<string>()),
+          ),
+      },
+      {
+        id: "manageMembers",
+        header: "Manage members",
+        cell: ({ row }) => (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                size="sm"
+                variant="subtle"
+                aria-label={`Manage members of ${row.original.name}`}
+                onClick={() => onManageMembers(row.original.id)}
+              >
+                <Users aria-hidden="true" />
+                Manage
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Manage members of {row.original.name}</TooltipContent>
+          </Tooltip>
         ),
-    },
-    {
-      id: "manageMembers",
-      header: "Manage members",
-      cell: ({ row }) => (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              size="sm"
-              variant="subtle"
-              aria-label={`Manage members of ${row.original.name}`}
-              onClick={() => onManageMembers(row.original.id)}
-            >
-              <Users aria-hidden="true" />
-              Manage
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Manage members of {row.original.name}</TooltipContent>
-        </Tooltip>
-      ),
-    },
-    {
-      id: "members",
-      header: "Members",
-      cell: ({ row }) => (
-        <>
-          <span aria-hidden="true">{row.original.memberCount} members</span>
-          <span className="sr-only">
-            There are currently {row.original.memberCount} members in {row.original.name} team.
-          </span>
-        </>
-      ),
-    },
-    {
-      id: "actions",
-      header: "Actions",
-      cell: ({ row }) => (
-        <div className="flex justify-end gap-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                aria-label={`Rename ${row.original.name}`}
-                onClick={() => onEdit(row.original.id)}
-              >
-                <Edit3 aria-hidden="true" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Rename {row.original.name}</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                aria-label={`Delete ${row.original.name}`}
-                disabled={deletingTeamId === row.original.id}
-                onClick={() => onDelete(row.original.id)}
-              >
-                {deletingTeamId === row.original.id ? (
-                  <Loader2 aria-hidden="true" className="animate-spin" />
-                ) : (
-                  <Trash2 aria-hidden="true" className="text-destructive" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Delete {row.original.name}</TooltipContent>
-          </Tooltip>
-        </div>
-      ),
-    },
-  ];
+      },
+      {
+        id: "members",
+        header: "Members",
+        cell: ({ row }) => (
+          <>
+            <span aria-hidden="true">{row.original.memberCount} members</span>
+            <span className="sr-only">
+              There are currently {row.original.memberCount} members in {row.original.name} team.
+            </span>
+          </>
+        ),
+      },
+      {
+        id: "actions",
+        header: "Actions",
+        cell: ({ row }) => (
+          <div className="flex justify-end gap-2">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`Rename ${row.original.name}`}
+                  onClick={() => onEdit(row.original.id)}
+                >
+                  <Edit3 aria-hidden="true" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Rename {row.original.name}</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`Delete ${row.original.name}`}
+                  disabled={deletingTeamId === row.original.id}
+                  onClick={() => onDelete(row.original.id)}
+                >
+                  {deletingTeamId === row.original.id ? (
+                    <Loader2 aria-hidden="true" className="animate-spin" />
+                  ) : (
+                    <Trash2 aria-hidden="true" className="text-destructive" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Delete {row.original.name}</TooltipContent>
+            </Tooltip>
+          </div>
+        ),
+      },
+    ],
+    [deletingTeamId, onEdit, onDelete, onManageMembers],
+  );
 
   const table = useTable({
     key: "workspace-teams",

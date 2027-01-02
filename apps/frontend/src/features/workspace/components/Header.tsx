@@ -1,4 +1,4 @@
-import { Bell, BookOpen, ChevronsRight, Menu, Plus, Search } from "lucide-react";
+import { Bell, BookOpen, ChevronsRight, Menu, Search } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -12,19 +12,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useLogout } from "@/features/auth/hooks/use-logout";
+import type { AuthSession } from "contracts/auth/auth-session.schema";
 
 interface HeaderProps {
+  session?: AuthSession;
   onOpenNavigation: () => void;
   collapsed: boolean;
   onToggleSidebar: () => void;
 }
 
-export const Header = ({ onOpenNavigation, collapsed, onToggleSidebar }: HeaderProps) => {
+export const Header = ({ session, onOpenNavigation, collapsed, onToggleSidebar }: HeaderProps) => {
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const { pathname } = useLocation();
-  const { data: session } = useAuthSession();
   const logout = useLogout("/");
   const userName = session?.authenticated ? session.user.fullName : "Causolve user";
 
@@ -97,20 +97,6 @@ export const Header = ({ onOpenNavigation, collapsed, onToggleSidebar }: HeaderP
             </Button>
           </TooltipTrigger>
           <TooltipContent>Search</TooltipContent>
-        </Tooltip>
-
-        <Button variant="brand" size="sm" className="hidden sm:inline-flex">
-          <Plus />
-          Create incident
-        </Button>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="brand" size="icon" className="sm:hidden" aria-label="Create incident">
-              <Plus />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Create incident</TooltipContent>
         </Tooltip>
 
         <Tooltip>

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { CreateInvitationRequest } from "contracts/invitations/create-invitation.schema";
 import { toast } from "sonner";
-import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { isApiClientError } from "@/lib/api/api-client-error";
 import {
   useInvitations,
@@ -17,21 +16,21 @@ export type InvitationAction = {
   type: "resend" | "revoke";
 };
 
-export const useMembersSettings = () => {
+type UseMembersSettingsOptions = {
+  organizationId: string;
+  workspaceName?: string;
+};
+
+export const useMembersSettings = ({
+  organizationId,
+  workspaceName,
+}: UseMembersSettingsOptions) => {
   const [page, setPage] = useState(1);
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [dismissedError, setDismissedError] = useState(false);
   const [activeInvitationAction, setActiveInvitationAction] = useState<InvitationAction | null>(
     null,
   );
-
-  const { data: session } = useAuthSession();
-
-  const organizationId = session?.authenticated
-    ? (session.activeWorkspace?.organizationId ?? "")
-    : "";
-
-  const workspaceName = session?.authenticated ? session.activeWorkspace?.name : undefined;
 
   const invitationsQuery = useInvitations(organizationId, page, MEMBERS_PAGE_SIZE);
   const sendInvitationsMutation = useSendWorkspaceInvitations();

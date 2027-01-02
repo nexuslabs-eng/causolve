@@ -14,21 +14,22 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { SignOutDialog } from "@/components/dialog/sign-out-dialog";
-import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useLogout } from "@/features/auth/hooks/use-logout";
 import { Navigation, SettingsLink } from "@/features/workspace/components/Navigation";
+import type { AuthSession } from "contracts/auth/auth-session.schema";
 
 const Switcher = ({
+  session,
   collapsed,
   mobile,
   menuContainer,
 }: {
+  session?: AuthSession;
   collapsed: boolean;
   mobile: boolean;
   menuContainer?: React.RefObject<HTMLElement | null>;
 }) => {
   const navigate = useNavigate();
-  const { data: session } = useAuthSession();
   const workspaceName = session?.authenticated
     ? (session.activeWorkspace?.name ?? "Causolve workspace")
     : "Causolve workspace";
@@ -78,16 +79,17 @@ const Switcher = ({
 };
 
 const UserMenu = ({
+  session,
   collapsed,
   mobile,
   menuContainer,
 }: {
+  session?: AuthSession;
   collapsed: boolean;
   mobile: boolean;
   menuContainer?: React.RefObject<HTMLElement | null>;
 }) => {
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
-  const { data: session } = useAuthSession();
   const logout = useLogout("/");
   const userName = session?.authenticated ? session.user.fullName : "Causolve user";
   const userEmail = session?.authenticated ? session.user.email : "";
@@ -167,12 +169,14 @@ const UserMenu = ({
 };
 
 export const Sidebar = ({
+  session,
   collapsed,
   onToggle,
   mobile = false,
   onNavigate,
   menuContainer,
 }: {
+  session?: AuthSession;
   collapsed: boolean;
   onToggle?: (() => void) | undefined;
   mobile?: boolean;
@@ -215,7 +219,12 @@ export const Sidebar = ({
       </div>
 
       <div className="shrink-0 border-b border-border p-2.5">
-        <Switcher collapsed={compact} mobile={mobile} menuContainer={menuContainer} />
+        <Switcher
+          session={session}
+          collapsed={compact}
+          mobile={mobile}
+          menuContainer={menuContainer}
+        />
       </div>
 
       <div className="min-h-0 flex-1 px-2.5 py-4 overflow-y-auto scrollbar-thin">
@@ -224,7 +233,12 @@ export const Sidebar = ({
 
       <div className="shrink-0 space-y-3 border-t border-border p-2.5">
         <SettingsLink collapsed={compact} onNavigate={onNavigate} />
-        <UserMenu collapsed={compact} mobile={mobile} menuContainer={menuContainer} />
+        <UserMenu
+          session={session}
+          collapsed={compact}
+          mobile={mobile}
+          menuContainer={menuContainer}
+        />
       </div>
     </aside>
   );
